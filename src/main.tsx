@@ -7,6 +7,7 @@ import { categories, products, type Product } from './catalog';
 import { haptic, setupTelegram, supports, telegram } from './telegram';
 import type { TelegramUser } from '../worker/auth';
 import './styles.css';
+import './refinement.css';
 
 const local = import.meta.env.DEV && ['localhost','127.0.0.1'].includes(location.hostname);
 const tabs = [{id:'home',label:'Главная',icon:House},{id:'catalog',label:'Каталог',icon:LayoutGrid},{id:'favorites',label:'Избранное',icon:Heart},{id:'profile',label:'Профиль',icon:UserRound}] as const;
@@ -22,7 +23,8 @@ function Glass({children,className=''}:{children:ReactNode;className?:string}) {
     const update=()=>setEnabled(supported&&!motion.matches);update();motion.addEventListener('change',update);
     return ()=>motion.removeEventListener('change',update);
   },[]);
-  return enabled?<TactileGlassFx className={`glass-hull ${className}`}>{children}</TactileGlassFx>:<div className={`glass-fallback ${className}`}>{children}</div>;
+  const content=<div className="glass-content">{children}</div>;
+  return enabled?<TactileGlassFx className={`glass-hull ${className}`} dispersion={8} fluidBrightness={14} rim={24} frost={12} sheen={18} thickness={24} bevelWidth={3} shockwaveStrength={24} hoverBrightness={80}>{content}</TactileGlassFx>:<div className={`glass-fallback ${className}`}>{content}</div>;
 }
 
 function ObjectArt({family,hero=false}:{family:Product['family'];hero?:boolean}) {
@@ -40,12 +42,12 @@ function Avatar({user}:{user:TelegramUser|null}) {
   const [failed,setFailed]=useState(false);
   return <span className="avatar">{user?.photo_url&&!failed?<img src={user.photo_url} onError={()=>setFailed(true)} alt=""/>:user?`${user.first_name[0]||''}${user.last_name?.[0]||''}`:<UserRound size={23}/>}</span>;
 }
-function Sheet({title,children,onClose}:{title:string;children:ReactNode;onClose:()=>void}) {
+function Sheet({title,children,footer,onClose}:{title:string;children:ReactNode;footer?:ReactNode;onClose:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null);const start=useRef(0);
   useEffect(()=>{const el=ref.current!;el.showModal();return ()=>el.close();},[]);
   return <dialog ref={ref} className="sheet" aria-labelledby="sheet-title" onClose={onClose} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)ref.current?.close();}}>
     <div className="sheet-handle" onPointerDown={e=>{start.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId);}} onPointerUp={e=>{if(e.clientY-start.current>65)ref.current?.close();}}><span/></div>
-    <div className="sheet-heading"><h1 id="sheet-title">{title}</h1><button className="icon-button" autoFocus aria-label="Закрыть" onClick={()=>ref.current?.close()}><X/></button></div>{children}
+    <div className="sheet-heading"><h1 id="sheet-title" tabIndex={-1} autoFocus>{title}</h1><button className="icon-button" aria-label="Закрыть" onClick={()=>ref.current?.close()}><X/></button></div><div className="sheet-content">{children}</div>{footer&&<div className="sheet-footer">{footer}</div>}
   </dialog>;
 }
 
@@ -121,8 +123,8 @@ function App(){
     </main>
     <div className="nav-dock"><Glass className="bottom-glass"><nav aria-label="Основная навигация">{tabs.map(t=><button key={t.id} className={screen===t.id?'active':''} aria-current={screen===t.id?'page':undefined} onClick={()=>navigate(t.id)}><t.icon size={21} strokeWidth={screen===t.id?2.2:1.6}/><span>{t.label}</span>{t.id==='favorites'&&favorites.length>0&&<i/>}</button>)}</nav></Glass></div>
     {toast&&<div className="toast" role="status">{toast}</div>}
-    {product&&<Sheet title={product.name} onClose={()=>setProduct(null)}><div className="detail-media"><Media family={product.family}/><span className="detail-color"><i className={`color-dot color-${product.family}`}/>{product.color}</span></div><div className="detail-body"><span className="small-label">{product.category}</span><h2>Твоя новая<br/>любимая вещь.</h2><p>{product.detail}</p><dl><div><dt>Материал</dt><dd>{product.material}</dd></div><div><dt>Размер</dt><dd>{product.size}</dd></div></dl><button className={`primary-button ${favorites.includes(product.id)?'saved-cta':''}`} disabled={busy.includes(product.id)} onClick={()=>void toggle(product)}>{favorites.includes(product.id)?<Check size={20}/>:<Heart size={20}/>} {busy.includes(product.id)?'Сохраняем…':favorites.includes(product.id)?'В избранном':'Сохранить в избранное'}</button><p className="detail-note">Вымышленная коллекция предметов Esco</p></div></Sheet>}
-    {filters&&<Sheet title="Твой выбор" onClose={()=>setFilters(false)}><div className="filter-content"><h2>Цвет</h2><div className="filter-options">{['Все цвета','Графит','Лайм','Молочный'].map(c=><button key={c} aria-pressed={draftColor===c} onClick={()=>setDraftColor(c)}><span>{c}</span>{draftColor===c?<Check size={20}/>:<span className="radio-empty"/>}</button>)}</div><button className="primary-button" onClick={()=>{setColor(draftColor);setFilters(false);}}>Показать предметы <ArrowRight size={19}/></button><button className="reset-filters" onClick={()=>setDraftColor('Все цвета')}>Сбросить цвет</button></div></Sheet>}
+    {product&&<Sheet title={product.name} onClose={()=>setProduct(null)} footer={<><button className={`primary-button ${favorites.includes(product.id)?'saved-cta':''}`} disabled={busy.includes(product.id)} onClick={()=>void toggle(product)}>{favorites.includes(product.id)?<Check size={20}/>:<Heart size={20}/>} {busy.includes(product.id)?'Сохраняем…':favorites.includes(product.id)?'В избранном':'Сохранить в избранное'}</button><span className="sheet-feedback" role="status">{toast||'Сохрани, чтобы вернуться к этой вещи'}</span></>}><div className="detail-media"><Media family={product.family}/><span className="detail-color"><i className={`color-dot color-${product.family}`}/>{product.color}</span></div><div className="detail-body"><span className="small-label">{product.category}</span><h2>{product.name}</h2><p>{product.detail}</p><dl><div><dt>Материал</dt><dd>{product.material}</dd></div><div><dt>Размер</dt><dd>{product.size}</dd></div></dl></div></Sheet>}
+    {filters&&<Sheet title="Твой выбор" onClose={()=>setFilters(false)}><div className="filter-content"><h2>Цвет</h2><div className="filter-options">{['Все цвета','Графит','Ледяной синий','Молочный'].map(c=><button key={c} aria-pressed={draftColor===c} onClick={()=>setDraftColor(c)}><span>{c}</span>{draftColor===c?<Check size={20}/>:<span className="radio-empty"/>}</button>)}</div><button className="primary-button" onClick={()=>{setColor(draftColor);setFilters(false);}}>Показать предметы <ArrowRight size={19}/></button><button className="reset-filters" onClick={()=>setDraftColor('Все цвета')}>Сбросить цвет</button></div></Sheet>}
     {walletInfo&&<Sheet title="Кошелёк впечатлений" onClose={()=>setWalletInfo(false)}><div className="filter-content wallet-info"><Sparkles size={36}/><h2>Ценность —<br/>в ощущениях.</h2><p>1 280 единиц — заранее заполненный пример личного кошелька. У них нет денежной стоимости.</p><p>Их нельзя купить, потратить, обменять или вывести. История не связана с покупками и реальными начислениями.</p><button className="primary-button" onClick={()=>setWalletInfo(false)}>Понятно <Check size={20}/></button></div></Sheet>}
   </div>;
 }
