@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "basePath": "public/assets/esco/",
+  "assets": [
+    {"id":"hero","screen":"Главная","path":"public/assets/esco/hero.webp","aspectRatio":"4:5","width":1200,"height":1500,"format":"webp","transparent":false,"safeCrop":{"x":0.12,"y":0.12,"width":0.76,"height":0.65},"note":"Объекты в верхних 70%; нижние 30% спокойные для отдельного HTML-текста"},
+    {"id":"orbit","screen":"Главная, каталог, карточка, избранное","path":"public/assets/esco/orbit.webp","aspectRatio":"4:5","width":960,"height":1200,"format":"webp","transparent":false,"safeCrop":{"x":0.18,"y":0.12,"width":0.64,"height":0.76}},
+    {"id":"loop","screen":"Главная, каталог, карточка, избранное","path":"public/assets/esco/loop.webp","aspectRatio":"4:5","width":960,"height":1200,"format":"webp","transparent":false,"safeCrop":{"x":0.18,"y":0.12,"width":0.64,"height":0.76}},
+    {"id":"halo","screen":"Каталог, карточка, избранное","path":"public/assets/esco/halo.webp","aspectRatio":"4:5","width":960,"height":1200,"format":"webp","transparent":false,"safeCrop":{"x":0.18,"y":0.12,"width":0.64,"height":0.76}},
+    {"id":"texture","screen":"Профиль / кошелёк","path":"public/assets/esco/texture.webp","aspectRatio":"1:1","width":1024,"height":1024,"format":"webp","transparent":false,"safeCrop":{"x":0,"y":0,"width":1,"height":1},"note":"Допустим произвольный кроп; низкая контрастность"}
+  ]
+}
