@@ -1,5 +1,6 @@
 import {ADDRESS,APP_URL,ASSISTANT_INTRO,SELECTION_REPLY,SYSTEM,selectionRequest} from './policy';
-type Env={DB:D1Database;BOT_TOKEN:string;GEMINI_API_KEY?:string;GEMINI_MODEL?:string;WEBHOOK_SECRET:string};
+import {checkGemini} from './gemini-check';
+type Env={DB:D1Database;BOT_TOKEN:string;GEMINI_API_KEY?:string;GEMINI_MODEL?:string;GEMINI_CHECK_SECRET?:string;WEBHOOK_SECRET:string};
 type Message={message_id:number;from?:{id:number;is_bot?:boolean};chat:{id:number;type:string};text?:string};
 type Update={update_id:number;message?:Message;callback_query?:{id:string;from:{id:number};message?:Message;data?:string}};
 const keyboard={inline_keyboard:[[{text:'Открыть приложение',web_app:{url:APP_URL}}],[{text:'Задать вопрос',callback_data:'assistant'},{text:'Адрес магазина',callback_data:'store'}]]};
@@ -81,6 +82,11 @@ async function handle(update:Update,env:Env){
 export default {async fetch(request:Request,env:Env):Promise<Response>{
   const path=new URL(request.url).pathname;
   if(path==='/health'&&request.method==='GET')return Response.json({ok:true,service:'esco-info-bot'});
+  if(path==='/internal/gemini-check'&&request.method==='POST'){
+    if(!env.GEMINI_CHECK_SECRET||!await validWebhookSecret(request.headers.get('X-Check-Secret')||'',env.GEMINI_CHECK_SECRET))return new Response('Forbidden',{status:403});
+    if(!env.GEMINI_API_KEY)return Response.json({ok:false,category:'NOT_CONFIGURED'});
+    return Response.json(await checkGemini(env.GEMINI_API_KEY),{headers:{'Cache-Control':'no-store'}});
+  }
   if(path!=='/telegram/webhook'||request.method!=='POST')return new Response('Not found',{status:404});
   if(!await validWebhookSecret(request.headers.get('X-Telegram-Bot-Api-Secret-Token')||'',env.WEBHOOK_SECRET))return new Response('Forbidden',{status:403});
   const body=await request.text();if(body.length>32000)return new Response('Too large',{status:413});

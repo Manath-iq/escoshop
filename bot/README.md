@@ -2,7 +2,7 @@
 
 Separate Worker `esco-info-bot`. Does not build or deploy the Mini App frontend.
 
-Basic bot is deployed and webhook active. `/start`, global menu, address and commands work without Gemini. Deployment verification processed 23 queued updates and initialized four chats. Gemini remains unconfigured because Google rejected the supplied key (HTTP 400).
+Bot is deployed and webhook active. `/start`, global menu, address and commands work independently of Gemini. Gemini is now active on gemini-2.5-flash-lite: the SAME key passed a real generation request from Cloudflare (HTTP 200). The prior HTTP 400 observed from the local Mac did not prove an invalid key. The diagnostic endpoint is disabled after verification.
 
 - `/start`: greeting, application button, assistant and address buttons.
 - `/assistant`: starts informational question mode; `/menu` exits.
