@@ -30,7 +30,7 @@ export function AdminCatalog({products,onRefresh,onNotice,backHandlerRef}:{produ
   useLayoutEffect(()=>{
     backHandlerRef.current=()=>{
       if(busy||photoBusy)return true;
-      if(remove){deletion.current?.close();return true;}
+      if(remove){deletion.current?.close();setRemove(null);return true;}
       if(editing){setEditing(null);setError('');return true;}
       return false;
     };

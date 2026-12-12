@@ -18,6 +18,8 @@ Secrets only in gitignored .dev.vars or Cloudflare Secrets. Never put tokens in 
 
 Brand references: docs/brand/reference-notes.md; implementation: src/brand.css. Latest supplied posters override historical image briefs and earlier colour directions. Use official ESCOSHOP wordmark, bold headings, red editorial panels, lime marker-loop emphasis and original lime glossy motifs. Keep the compact app layout; do not restore a long landing page.
 
+Latest polish request removes the promotional hero, slogans, decorative counters and repeated microcopy. Use compact glass action tiles consistent with the navbar. Main/profile/assistant should fit ordinary phone viewports, with FAQ answers in sheets. Never clip long catalogs/forms or enlarged accessibility text; those retain one internal scroller. Current compact overrides: src/app-polish.css, rationale docs/compact-screens.md.
+
 Image-only Codex task: modify only assigned images and docs/assets/IMAGE_REPORT.md. Application code belongs to the implementation task.
 
 Commands: npm run typecheck; npm run build; npm run test:auth; npm run dev; npm run deploy. Cloudflare account is pinned in cloudflare.config.ts. D1 migrations are in migrations/.

@@ -35,6 +35,7 @@ for(const width of [360,390,430]){
     await page.getByRole('button',{name:'Где находится магазин?',exact:true}).click();
     await expect(page.locator('#answer-0')).toContainText('Сююмбике, 7');
     await page.screenshot({path:testInfo.outputPath('assistant.png')});
+    await page.keyboard.press('Escape');
     await nav.getByRole('button',{name:'Профиль',exact:true}).click();
     await expect(page.locator('.wallet-card')).toBeVisible();
     await expect.poll(async()=>{const box=await page.locator('.wallet-card').boundingBox();return box?.width??Infinity;}).toBeLessThanOrEqual(width-32);
@@ -76,6 +77,16 @@ test('Telegram fullscreen and safe areas with fixed chrome',async({page},testInf
   await expect.poll(async()=>{const r=await page.getByRole('dialog').boundingBox();return r!.y;}).toBeGreaterThanOrEqual(93);
   await page.evaluate(()=>(window as unknown as {__tgEvents:{back:()=>void}}).__tgEvents.back());
   await expect(page.getByRole('dialog')).not.toBeVisible();
+});
+
+test('compact main screens fit the visible app without unnecessary scroll',async({page})=>{
+  await page.setViewportSize({width:390,height:740});
+  await page.goto('/');
+  const nav=page.getByRole('navigation');
+  for(const name of ['Главная','Профиль','Помощник']){
+    await nav.getByRole('button',{name,exact:true}).click();
+    await expect.poll(()=>page.locator('.screen-scroll').evaluate(e=>e.scrollHeight-e.clientHeight)).toBeLessThanOrEqual(1);
+  }
 });
 test('short viewport keeps controls reachable; reduced motion and keyboard',async({page})=>{
   await page.setViewportSize({width:360,height:640});await page.emulateMedia({reducedMotion:'reduce'});

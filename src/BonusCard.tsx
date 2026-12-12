@@ -48,6 +48,5 @@ export function BonusCard({user,onInfo}:{user:TelegramUser|null;onInfo:()=>void}
       </TactileCreditCard>:<button className="esco-credit-card wallet-card credit-card-fallback" aria-label="Карта Esco: нажми для отклика" onClick={reactToPress}>{content}</button>}
     </div>
     <div className="bonus-card-meta"><span>Без денежной стоимости</span><button onClick={onInfo} aria-label="О кошельке"><Info size={15}/><span>О карте</span></button></div>
-    <p className="bonus-interaction-hint" aria-live="polite">{pressed?'Твоя карта Esco':interactive?'Коснись карты — почувствуй стекло':'Личная карта участника'}</p>
   </section>;
 }
