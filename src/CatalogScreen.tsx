@@ -8,6 +8,7 @@ export function CatalogScreen({products,onStore,onProduct,loading,error,onRetry}
   const [category,setCategory]=useState('Все');
   const found=products.filter(p=>(category==='Все'||p.category===category)&&`${p.name} ${p.brand}`.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')));
   return <section className="catalog-screen" aria-label="Каталог товаров">
+    <div className="catalog-brand-heading"><h2>Выбирай<br/>своё.</h2><span>{products.length} <small>в каталоге</small></span></div>
     <label className="catalog-search"><Search size={19}/><input aria-label="Поиск по каталогу" type="search" placeholder="Название или бренд" value={query} onChange={event=>setQuery(event.target.value)}/>{query&&<button aria-label="Очистить поиск" onClick={()=>setQuery('')}><X size={17}/></button>}</label>
     <div className="catalog-categories" aria-label="Категории">{categories.map(item=><button key={item} aria-pressed={category===item} onClick={()=>setCategory(item)}>{item}</button>)}<span>{found.length} товаров</span></div>
     {loading&&<p className="catalog-reference" role="status">Загружаем каталог…</p>}

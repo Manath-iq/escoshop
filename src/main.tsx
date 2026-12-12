@@ -10,6 +10,7 @@ import type {Product} from './catalog';
 import {Glass} from './Glass';
 import {AdminCatalog} from './AdminCatalog';
 import {products as initialProducts} from './catalog';
+import './brand.css';
 
 type Screen='home'|'catalog'|'store'|'assistant'|'profile'|'admin';
 type SheetName='wallet'|'history'|'hours'|'about'|null;
@@ -91,30 +92,30 @@ function App(){
       <div className="screen-content" key={screen}>
       {auth==='error'&&<div className="error-banner" role="alert"><span>{error}</span><button onClick={()=>setRetry(r=>r+1)}>Повторить вход</button></div>}
       {screen==='home'&&<>
-        <div className="greeting"><h1 ref={heading} tabIndex={-1}>{user?`Привет, ${user.first_name}.`:'Привет. Это Esco.'}</h1><p>Техника. Свои люди. Esco.</p></div>
+        <div className="greeting"><h1 ref={heading} tabIndex={-1}>{user?`Привет, ${user.first_name}.`:'Привет. Это Esco.'}</h1><span className="greeting-city">Нижнекамск</span></div>
+        <button className="brand-poster" onClick={()=>navigate('catalog')} aria-label="Открыть каталог"><span className="poster-kicker">Новое направление ESCOSHOP</span><span className="poster-title">Техника<br/><span className="marker-circle">для своих.</span></span><img className="poster-heart" src="/assets/brand/heart-violet.webp" width={100} height={100} alt=""/><span className="poster-bottom"><span>iPhone и не только</span><span className="poster-action">В каталог <ArrowUpRight size={19}/></span></span></button>
         <div className="store-glass-stage"><Glass className="store-glass"><button className="store-summary" onClick={()=>navigate('store')}><span className="store-monogram"><MapPin size={24}/></span><span><strong>Esco · Рамус Молл</strong><small>Нижнекамск · первый этаж</small></span><ChevronRight size={19}/></button></Glass></div>
-        <div className="quick-actions"><button onClick={()=>navigate('catalog')}><LayoutGrid size={23}/><span>Открыть каталог</span></button><button onClick={()=>navigate('assistant')}><MessageCircle size={23}/><span>Задать вопрос</span></button></div>
-        <h2 className="section-label">Информация</h2><div className="grouped-list"><button onClick={()=>setSheet('hours')}><Clock size={19}/><span>Часы работы</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('about')}><Info size={19}/><span>О приложении</span><ChevronRight size={17}/></button><button onClick={()=>openBot()}><Send size={18}/><span>Telegram-бот Esco</span><ArrowUpRight size={17}/></button></div>
-        <div className="home-footer"><span className="status-dot"/> Информация магазина в Telegram</div>
+        <div className="home-information"><button className="assistant-row" onClick={()=>navigate('assistant')}><span><MessageCircle size={20}/> Есть вопрос?</span><span>Мы на связи <ArrowUpRight size={18}/></span></button><div className="home-small-links"><button onClick={()=>setSheet('hours')}>Часы работы <ChevronRight size={13}/></button><button onClick={()=>setSheet('about')}>О приложении <ChevronRight size={13}/></button></div></div>
+        <div className="home-footer">ESCOSHOP <span/> Свои люди. Новые вещи.</div>
       </>}
       {screen==='catalog'&&<CatalogScreen products={catalog} loading={catalogLoading} error={catalogError} onRetry={loadCatalog} onStore={()=>navigate('store')} onProduct={setProduct}/>}
       {screen==='admin'&&admin&&<AdminCatalog products={catalog} onRefresh={refreshCatalog} onNotice={setNotice}/>}
       {screen==='store'&&<>
-        <div className="screen-intro"><span className="section-label">Нижнекамск</span><h2>Рамус Молл</h2><p>ул. Сююмбике, 7</p></div>
+        <div className="screen-intro"><span className="section-label">ESCO HOUSE / НИЖНЕКАМСК</span><h2>Рамус Молл</h2><p>ул. Сююмбике, 7</p></div>
         <div className="location-panel"><MapPin size={29}/><div><strong>Первый этаж</strong><span>Магазин Esco</span></div><span className="floor-number" aria-hidden="true">01</span></div>
         <div className="grouped-list"><button onClick={copy}><Copy size={18}/><span>Скопировать адрес</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('hours')}><Clock size={19}/><span>Часы работы</span><ChevronRight size={17}/></button></div>
         <a className="button button-primary route-button" href={MAP} target="_blank" rel="noreferrer"><Navigation size={18}/> Открыть маршрут <ArrowUpRight size={18}/></a>
         <p className="screen-note">Маршрут откроется в Яндекс Картах.</p>
       </>}
       {screen==='assistant'&&<>
-        <div className="assistant-intro"><span className="assistant-icon"><MessageCircle size={28}/></span><h2>На связи.</h2><p>Выбери вопрос или продолжи<br/>в Telegram-боте.</p></div>
+        <div className="assistant-intro"><img className="assistant-brand-motif" src="/assets/brand/flame-violet.webp" width={100} height={100} alt=""/><h2>На связи.</h2><p>Выбери вопрос или продолжи<br/>в Telegram-боте.</p></div>
         <div className="faq-list">{faq.map((item,index)=><div className="faq-item" key={item.question}><button aria-expanded={question===index} aria-controls={`answer-${index}`} onClick={()=>setQuestion(question===index?null:index)}><span>{item.question}</span>{question===index?<Minus size={17}/>:<Plus size={17}/>}</button>{question===index&&<p id={`answer-${index}`}>{item.answer}</p>}</div>)}</div>
         <button className="button button-primary assistant-button" onClick={()=>openBot(true)}><MessageCircle size={18}/> Задать свой вопрос <ArrowUpRight size={18}/></button>
         <p className="screen-note">Ответы ИИ могут содержать ошибки.<br/>Не отправляй личные данные.</p>
       </>}
       {screen==='profile'&&<>
         <div className="profile-identity"><Avatar user={user}/><div><h2>{auth==='loading'?'Подключаем профиль…':user?[user.first_name,user.last_name].filter(Boolean).join(' '):'Гость'}</h2><p>{user?.username?'@'+user.username:user?'Профиль Telegram':'Открой приложение из Telegram'}</p></div></div>
-        <div className="wallet-stage"><Glass className="wallet-glass"><button className="wallet-card" onClick={()=>setSheet('wallet')} aria-label="Открыть кошелёк"><span className="wallet-card-top"><strong>esco<span>club</span></strong><Info size={18}/></span><span className="wallet-caption">Кошелёк впечатлений</span><span className="wallet-balance">1 280<small>ед.</small></span><span className="wallet-card-bottom">Без денежной стоимости</span></button></Glass></div>
+        <div className="wallet-stage"><Glass className="wallet-glass"><button className="wallet-card" onClick={()=>setSheet('wallet')} aria-label="Открыть кошелёк"><span className="wallet-card-top"><strong>ESCOSHOP<span>CLUB</span></strong><Info size={18}/></span><span className="wallet-caption">Кошелёк впечатлений</span><span className="wallet-balance">1 280<small>ед.</small></span><span className="wallet-card-bottom">Без денежной стоимости</span></button></Glass></div>
         <div className="grouped-list profile-links">{admin&&<button onClick={()=>navigate('admin')}><Settings2 size={19}/><span>Управление каталогом</span><ChevronRight size={17}/></button>}<button onClick={()=>setSheet('history')}><Clock size={19}/><span>История кошелька</span><ChevronRight size={17}/></button><button onClick={()=>navigate('assistant')}><MessageCircle size={19}/><span>Помощь</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('about')}><Info size={19}/><span>О приложении</span><ChevronRight size={17}/></button></div>
       </>}
       </div>
