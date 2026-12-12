@@ -1,5 +1,5 @@
 type Insets={top:number;bottom:number;left:number;right:number};
-type WebApp={initData:string;version:string;colorScheme:string;viewportStableHeight:number;isFullscreen?:boolean;requestFullscreen?:()=>void;openTelegramLink?:(url:string)=>void;safeAreaInset?:Insets;contentSafeAreaInset?:Insets;ready?:()=>void;expand?:()=>void;isVersionAtLeast?:(v:string)=>boolean;setHeaderColor?:(c:string)=>void;setBackgroundColor?:(c:string)=>void;setBottomBarColor?:(c:string)=>void;onEvent?:(event:string,cb:()=>void)=>void;offEvent?:(event:string,cb:()=>void)=>void;BackButton?:{show:()=>void;hide:()=>void;onClick:(cb:()=>void)=>void;offClick:(cb:()=>void)=>void};HapticFeedback?:{selectionChanged:()=>void;impactOccurred:(style:'light')=>void;notificationOccurred:(type:'success')=>void}};
+type WebApp={initData:string;version:string;platform?:string;colorScheme:string;viewportStableHeight:number;isFullscreen?:boolean;requestFullscreen?:()=>void;openTelegramLink?:(url:string)=>void;safeAreaInset?:Insets;contentSafeAreaInset?:Insets;ready?:()=>void;expand?:()=>void;isVersionAtLeast?:(v:string)=>boolean;setHeaderColor?:(c:string)=>void;setBackgroundColor?:(c:string)=>void;setBottomBarColor?:(c:string)=>void;onEvent?:(event:string,cb:()=>void)=>void;offEvent?:(event:string,cb:()=>void)=>void;BackButton?:{show:()=>void;hide:()=>void;onClick:(cb:()=>void)=>void;offClick:(cb:()=>void)=>void};HapticFeedback?:{selectionChanged:()=>void;impactOccurred:(style:'light')=>void;notificationOccurred:(type:'success')=>void}};
 declare global { interface Window {Telegram?:{WebApp?:WebApp}} }
 export const telegram=()=>window.Telegram?.WebApp;
 export const supports=(version:string)=>telegram()?.isVersionAtLeast?.(version)===true;
@@ -21,14 +21,15 @@ export function setupTelegram() {
       document.documentElement.style.setProperty(`--safe-${side}`,`${inset}px`);
     }
     document.documentElement.dataset.fullscreen=String(!!tg.isFullscreen);
-    if(supports('6.9')) tg.setHeaderColor?.('#000000');
-    if(supports('6.1')) tg.setBackgroundColor?.('#000000');
-    if(supports('7.10')) tg.setBottomBarColor?.('#000000');
+    if(supports('6.9')) tg.setHeaderColor?.('#f8f3eb');
+    if(supports('6.1')) tg.setBackgroundColor?.('#f8f3eb');
+    if(supports('7.10')) tg.setBottomBarColor?.('#f8f3eb');
   };
-  update(); tg.ready?.(); tg.expand?.();
+  const mobile=tg.platform==='ios'||tg.platform==='android';
+  update(); tg.ready?.(); if(mobile)tg.expand?.();
   const events=['themeChanged','viewportChanged',...(supports('8.0')?['safeAreaChanged','contentSafeAreaChanged','fullscreenChanged','fullscreenFailed']:[])];
   events.forEach(e=>tg.onEvent?.(e,update));
-  if(tg.initData&&supports('8.0')&&!tg.isFullscreen){
+  if(mobile&&tg.initData&&supports('8.0')&&!tg.isFullscreen){
     try {tg.requestFullscreen?.();} catch { /* Expanded view remains usable on unsupported clients. */ }
   }
   const viewport=window.visualViewport;

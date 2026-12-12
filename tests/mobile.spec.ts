@@ -18,17 +18,13 @@ for(const width of [360,390,430]){
     await expect(page.getByRole('link',{name:'Открыть маршрут'})).toHaveAttribute('href',/yandex/);
     await page.screenshot({path:testInfo.outputPath('store.png')});
     await nav.getByRole('button',{name:'Каталог',exact:true}).click();
-    await expect(page.locator('.catalog-card')).toHaveCount(8);
-    await page.getByRole('button',{name:'Подробнее: Silicone Case',exact:true}).click();
-    await expect(page.getByRole('dialog')).toContainText('Plum');
-    await page.keyboard.press('Escape');
+    await expect(page.locator('.catalog-card')).toHaveCount(0);
+    await expect(page.getByRole('heading',{name:'Пока нет товаров'})).toBeVisible();
+    await expect(page.locator('.screen-content')).not.toContainText(/iPhone|Apple|AirPods|Техника/i);
     await page.getByRole('searchbox').fill('что-нибудь');
     await expect(page.getByRole('heading',{name:'Ничего не найдено'})).toBeVisible();
     await page.getByRole('button',{name:'Очистить поиск',exact:true}).first().click();
-    await page.getByRole('button',{name:'Часы',exact:true}).click();
-    await expect(page.locator('.catalog-card')).toHaveCount(1);
-    await page.getByRole('button',{name:'Все',exact:true}).click();
-    await expect.poll(()=>page.locator('.catalog-image img').first().evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+    await expect(page.getByRole('heading',{name:'Пока нет товаров'})).toBeVisible();
     await page.screenshot({path:testInfo.outputPath('catalog.png')});
     for(const button of await nav.getByRole('button').all()){
       await expect(button.locator('svg')).toHaveCount(1);
@@ -58,7 +54,7 @@ test('Telegram fullscreen and safe areas with fixed chrome',async({page},testInf
   await page.addInitScript(()=>{
     const callbacks:Record<string,()=>void>={};
     const calls:string[]=[];
-    const tg={initData:'test-signed-fixture',version:'8.0',colorScheme:'dark',viewportStableHeight:844,isFullscreen:false,safeAreaInset:{top:47,bottom:34,left:0,right:0},contentSafeAreaInset:{top:46,bottom:0,left:0,right:0},isVersionAtLeast:()=>true,ready:()=>{},expand:()=>{},setHeaderColor:()=>{},setBackgroundColor:()=>{},setBottomBarColor:()=>{},onEvent:(e:string,cb:()=>void)=>{callbacks[e]=cb;},offEvent:()=>{},requestFullscreen:()=>{tg.isFullscreen=true;callbacks.fullscreenChanged?.();},openTelegramLink:(url:string)=>calls.push(url),BackButton:{show:()=>{},hide:()=>{},onClick:(cb:()=>void)=>{callbacks.back=cb;},offClick:()=>{}},HapticFeedback:{selectionChanged:()=>{},impactOccurred:()=>{},notificationOccurred:()=>{}}};
+    const tg={initData:'test-signed-fixture',version:'8.0',platform:'ios',colorScheme:'dark',viewportStableHeight:844,isFullscreen:false,safeAreaInset:{top:47,bottom:34,left:0,right:0},contentSafeAreaInset:{top:46,bottom:0,left:0,right:0},isVersionAtLeast:()=>true,ready:()=>{},expand:()=>{},setHeaderColor:()=>{},setBackgroundColor:()=>{},setBottomBarColor:()=>{},onEvent:(e:string,cb:()=>void)=>{callbacks[e]=cb;},offEvent:()=>{},requestFullscreen:()=>{tg.isFullscreen=true;callbacks.fullscreenChanged?.();},openTelegramLink:(url:string)=>calls.push(url),BackButton:{show:()=>{},hide:()=>{},onClick:(cb:()=>void)=>{callbacks.back=cb;},offClick:()=>{}},HapticFeedback:{selectionChanged:()=>{},impactOccurred:()=>{},notificationOccurred:()=>{}}};
     Object.assign(window,{Telegram:{WebApp:tg},__tgCalls:calls,__tgEvents:callbacks});
   });
   await page.route('**/telegram-web-app.js',r=>r.fulfill({body:''}));
@@ -93,3 +89,21 @@ test('short viewport keeps controls reachable; reduced motion and keyboard',asyn
   await expect(page.getByRole('button',{name:'О приложении',exact:true})).toBeInViewport();
   expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(640);
 });
+
+for(const platform of ['macos','tdesktop','webk','android']){
+  test(`fullscreen policy / ${platform}`,async({page})=>{
+    await page.route('**/telegram-web-app.js',r=>r.fulfill({body:''}));
+    await page.route('**/api/session',r=>r.fulfill({json:{user:{id:42,first_name:'Test'}}}));
+    await page.route('**/api/products',r=>r.fulfill({json:{products:[]}}));
+    await page.addInitScript(platform=>{
+      const calls:string[]=[];
+      Object.assign(window,{__windowCalls:calls,Telegram:{WebApp:{platform,initData:'fixture',version:'8.0',colorScheme:'light',viewportStableHeight:720,isFullscreen:false,isVersionAtLeast:()=>true,ready:()=>calls.push('ready'),expand:()=>calls.push('expand'),requestFullscreen:()=>calls.push('fullscreen'),onEvent:()=>{},offEvent:()=>{}}}});
+    },platform);
+    await page.goto('/');
+    await expect(page.getByRole('navigation')).toBeVisible();
+    const calls=await page.evaluate(()=>(window as unknown as {__windowCalls:string[]}).__windowCalls);
+    expect(calls).toContain('ready');
+    if(platform==='android'){expect(calls).toContain('fullscreen');expect(calls).toContain('expand');}
+    else {expect(calls).not.toContain('fullscreen');expect(calls).not.toContain('expand');}
+  });
+}

@@ -2,12 +2,16 @@
 
 React + TypeScript + Vite + Cloudflare Workers, cf CLI configuration. Work on feat/esco-miniapp; do not modify main.
 
-Current direction: true black surfaces, violet only as a small accent/glow, native-height app shell, fixed header, floating Tactile Glass capsule with no full-width backing plate, one content scroll container, system typography and SVG icons. Tactile Glass on navigation, store summary and wallet. Keep glass content in one block wrapper; static fallback for reduced motion / no WebGL2. User explicitly requested the admin panel for iPhones and ordinary electronics only; server-verified admin IDs are 726186585 and 784079458. Catalog edits and photos persist in D1; see docs/catalog-admin.md. No checkout or regulated catalog. Historical image briefs describe rejected directions and are not current implementation instructions.
+Latest visual direction follows the supplied posters: warm paper #f8f3eb, crimson #a10929, lime #c0fa38, black typography. No violet or temporary iPhone/electronics seed content. Native-height app shell, fixed header, floating dark Tactile Glass capsule without a full-width backing plate, one content scroll container, SVG icons. Glass content stays in one block wrapper; static fallback for reduced motion / no WebGL2.
 
-Secrets only in gitignored .dev.vars or Cloudflare Secrets. Never place tokens in source, commands, prompts, reports or logs. Telegram identity must be validated on the Worker; local browser profile is development-only.
+Request fullscreen/expand automatically only on Telegram iOS/Android, never macOS/desktop/web clients.
 
-Channel-derived brand language is documented in docs/brand/reference-notes.md and implemented in src/brand.css: official ESCOSHOP wordmark, dense bold typography, marker-loop emphasis, small violet-adapted glossy motifs from the owner's emoji set. Keep the compact app layout and real SVG navigation icons. Do not turn the home screen into a long landing page.
+Admin panel is for ordinary unregulated products only; server-verified admin IDs: 726186585, 784079458. Product edits and photos persist in D1. No checkout or regulated catalog. Do not invent inventory. Do not delete saved administrator records during a visual change.
 
-Image-only Codex task: modify only the five images named in docs/assets/manifest.json and docs/assets/IMAGE_REPORT.md. Application code belongs to the main implementation task.
+Secrets only in gitignored .dev.vars or Cloudflare Secrets. Never put tokens in source, commands, prompts, reports or logs. Telegram identity must be validated on the Worker.
+
+Brand references: docs/brand/reference-notes.md; implementation: src/brand.css. Latest supplied posters override historical image briefs and earlier colour directions. Use official ESCOSHOP wordmark, bold headings, red editorial panels, lime marker-loop emphasis and original lime glossy motifs. Keep the compact app layout; do not restore a long landing page.
+
+Image-only Codex task: modify only assigned images and docs/assets/IMAGE_REPORT.md. Application code belongs to the implementation task.
 
 Commands: npm run typecheck; npm run build; npm run test:auth; npm run dev; npm run deploy. Cloudflare account is pinned in cloudflare.config.ts. D1 migrations are in migrations/.

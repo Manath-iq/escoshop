@@ -93,10 +93,10 @@ function App(){
       {auth==='error'&&<div className="error-banner" role="alert"><span>{error}</span><button onClick={()=>setRetry(r=>r+1)}>Повторить вход</button></div>}
       {screen==='home'&&<>
         <div className="greeting"><h1 ref={heading} tabIndex={-1}>{user?`Привет, ${user.first_name}.`:'Привет. Это Esco.'}</h1><span className="greeting-city">Нижнекамск</span></div>
-        <button className="brand-poster" onClick={()=>navigate('catalog')} aria-label="Открыть каталог"><span className="poster-kicker">Новое направление ESCOSHOP</span><span className="poster-title">Техника<br/><span className="marker-circle">для своих.</span></span><img className="poster-heart" src="/assets/brand/heart-violet.webp" width={100} height={100} alt=""/><span className="poster-bottom"><span>iPhone и не только</span><span className="poster-action">В каталог <ArrowUpRight size={19}/></span></span></button>
+        <button className="brand-poster" onClick={()=>navigate('catalog')} aria-label="Открыть каталог"><span className="poster-kicker">ESCOSHOP · Нижнекамск</span><span className="poster-title">Свои люди.<br/><span className="marker-circle">Твой Esco.</span></span><img className="poster-heart" src="/assets/brand/heart-lime.webp" width={84} height={75} alt=""/><span className="poster-bottom"><span>Рады видеть тебя здесь</span><span className="poster-action">Открыть каталог <ArrowUpRight size={19}/></span></span></button>
         <div className="store-glass-stage"><Glass className="store-glass"><button className="store-summary" onClick={()=>navigate('store')}><span className="store-monogram"><MapPin size={24}/></span><span><strong>Esco · Рамус Молл</strong><small>Нижнекамск · первый этаж</small></span><ChevronRight size={19}/></button></Glass></div>
         <div className="home-information"><button className="assistant-row" onClick={()=>navigate('assistant')}><span><MessageCircle size={20}/> Есть вопрос?</span><span>Мы на связи <ArrowUpRight size={18}/></span></button><div className="home-small-links"><button onClick={()=>setSheet('hours')}>Часы работы <ChevronRight size={13}/></button><button onClick={()=>setSheet('about')}>О приложении <ChevronRight size={13}/></button></div></div>
-        <div className="home-footer">ESCOSHOP <span/> Свои люди. Новые вещи.</div>
+        <div className="home-footer">ESCOSHOP <span/> На связи. Рядом.</div>
       </>}
       {screen==='catalog'&&<CatalogScreen products={catalog} loading={catalogLoading} error={catalogError} onRetry={loadCatalog} onStore={()=>navigate('store')} onProduct={setProduct}/>}
       {screen==='admin'&&admin&&<AdminCatalog products={catalog} onRefresh={refreshCatalog} onNotice={setNotice}/>}
@@ -108,7 +108,7 @@ function App(){
         <p className="screen-note">Маршрут откроется в Яндекс Картах.</p>
       </>}
       {screen==='assistant'&&<>
-        <div className="assistant-intro"><img className="assistant-brand-motif" src="/assets/brand/flame-violet.webp" width={100} height={100} alt=""/><h2>На связи.</h2><p>Выбери вопрос или продолжи<br/>в Telegram-боте.</p></div>
+        <div className="assistant-intro"><img className="assistant-brand-motif" src="/assets/brand/flame-lime.webp" width={84} height={90} alt=""/><h2>На связи.</h2><p>Выбери вопрос или продолжи<br/>в Telegram-боте.</p></div>
         <div className="faq-list">{faq.map((item,index)=><div className="faq-item" key={item.question}><button aria-expanded={question===index} aria-controls={`answer-${index}`} onClick={()=>setQuestion(question===index?null:index)}><span>{item.question}</span>{question===index?<Minus size={17}/>:<Plus size={17}/>}</button>{question===index&&<p id={`answer-${index}`}>{item.answer}</p>}</div>)}</div>
         <button className="button button-primary assistant-button" onClick={()=>openBot(true)}><MessageCircle size={18}/> Задать свой вопрос <ArrowUpRight size={18}/></button>
         <p className="screen-note">Ответы ИИ могут содержать ошибки.<br/>Не отправляй личные данные.</p>

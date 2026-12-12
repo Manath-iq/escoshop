@@ -24,6 +24,7 @@ test('admin creates, edits and deletes a phone with a photo',async({page},testIn
   await page.getByRole('button',{name:'Добавить товар',exact:true}).click();
   await page.getByLabel('Фото товара',{exact:true}).setInputFiles('public/assets/products/magsafe-case.webp');
   await page.getByLabel('Название',{exact:true}).fill('iPhone 16 Pro');
+  await page.getByLabel('Категория',{exact:true}).fill('Смартфоны');
   await page.getByLabel('Краткое описание',{exact:true}).fill('256 ГБ');
   await page.getByLabel('Описание',{exact:true}).fill('Новый смартфон');
   await expect(page.getByRole('button',{name:'Сохранить товар'})).toBeEnabled();

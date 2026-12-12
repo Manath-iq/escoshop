@@ -36,7 +36,6 @@ try{
   assert.equal(item.name,'iPhone Updated');
   assert.equal((await mutate('DELETE',{id,revision:item.revision},second.cookie)).status,200);
   all=await (await mf.dispatchFetch(origin+'/api/products')).json();assert.ok(!all.products.some(p=>p.id===id));
-  const seed=all.products[0];assert.equal((await mutate('PUT',{...seed,name:'Edited seed'})).status,200);
-  all=await (await mf.dispatchFetch(origin+'/api/products')).json();assert.equal(all.products.find(p=>p.id===seed.id).name,'Edited seed');
-  console.log('PASS: real Worker + D1 sessions, both admins, guest denial, create, binary image, edit, stale-write rejection, delete, seeded-product edit.');
+  assert.equal(all.products.length,0,'No temporary electronics selection remains');
+  console.log('PASS: real Worker + D1 sessions, both admins, guest denial, create, binary image, edit, stale-write rejection, delete, no temporary seed products.');
 }finally{await mf.dispose();}
