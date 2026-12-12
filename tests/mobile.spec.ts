@@ -17,10 +17,17 @@ for(const width of [360,390,430]){
     await expect(page.getByRole('link',{name:'Открыть маршрут'})).toHaveAttribute('href',/yandex/);
     await page.screenshot({path:testInfo.outputPath('store.png')});
     await nav.getByRole('button',{name:'Каталог',exact:true}).click();
-    await expect(page.getByRole('heading',{name:'Пока нет товаров'})).toBeVisible();
+    await expect(page.locator('.catalog-card')).toHaveCount(8);
+    await page.getByRole('button',{name:'Подробнее: Silicone Case',exact:true}).click();
+    await expect(page.getByRole('dialog')).toContainText('Plum');
+    await page.keyboard.press('Escape');
     await page.getByRole('searchbox').fill('что-нибудь');
     await expect(page.getByRole('heading',{name:'Ничего не найдено'})).toBeVisible();
     await page.getByRole('button',{name:'Очистить поиск',exact:true}).first().click();
+    await page.getByRole('button',{name:'Часы',exact:true}).click();
+    await expect(page.locator('.catalog-card')).toHaveCount(1);
+    await page.getByRole('button',{name:'Все',exact:true}).click();
+    await expect.poll(()=>page.locator('.catalog-image img').first().evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
     await page.screenshot({path:testInfo.outputPath('catalog.png')});
     for(const button of await nav.getByRole('button').all()){
       await expect(button.locator('svg')).toHaveCount(1);
@@ -32,7 +39,8 @@ for(const width of [360,390,430]){
     await expect(page.locator('#answer-0')).toContainText('Сююмбике, 7');
     await page.screenshot({path:testInfo.outputPath('assistant.png')});
     await nav.getByRole('button',{name:'Профиль',exact:true}).click();
-    expect((await page.locator('.wallet-card').boundingBox())!.width).toBeLessThanOrEqual(width-32);
+    await expect(page.locator('.wallet-card')).toBeVisible();
+    await expect.poll(async()=>{const box=await page.locator('.wallet-card').boundingBox();return box?.width??Infinity;}).toBeLessThanOrEqual(width-32);
     expect((await page.locator('.wallet-balance').boundingBox())!.height).toBeLessThan(80);
     await page.screenshot({path:testInfo.outputPath('profile.png')});
     await page.getByRole('button',{name:'История кошелька'}).click();

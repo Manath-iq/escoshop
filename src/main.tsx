@@ -7,6 +7,7 @@ import type {TelegramUser} from '../worker/auth';
 import './styles.css';
 import {CatalogScreen} from './CatalogScreen';
 import type {Product} from './catalog';
+import {Glass} from './Glass';
 
 type Screen='home'|'catalog'|'store'|'assistant'|'profile';
 type SheetName='wallet'|'history'|'hours'|'about'|null;
@@ -98,12 +99,12 @@ function App(){
       </>}
       {screen==='profile'&&<>
         <div className="profile-identity"><Avatar user={user}/><div><h2>{auth==='loading'?'Подключаем профиль…':user?[user.first_name,user.last_name].filter(Boolean).join(' '):'Гость'}</h2><p>{user?.username?'@'+user.username:user?'Профиль Telegram':'Открой приложение из Telegram'}</p></div></div>
-        <button className="wallet-card" onClick={()=>setSheet('wallet')} aria-label="Открыть кошелёк"><span className="wallet-card-top"><strong>esco<span>club</span></strong><Info size={18}/></span><span className="wallet-caption">Кошелёк впечатлений</span><span className="wallet-balance">1 280<small>ед.</small></span><span className="wallet-card-bottom">Без денежной стоимости</span></button>
+        <div className="wallet-stage"><Glass className="wallet-glass"><button className="wallet-card" onClick={()=>setSheet('wallet')} aria-label="Открыть кошелёк"><span className="wallet-card-top"><strong>esco<span>club</span></strong><Info size={18}/></span><span className="wallet-caption">Кошелёк впечатлений</span><span className="wallet-balance">1 280<small>ед.</small></span><span className="wallet-card-bottom">Без денежной стоимости</span></button></Glass></div>
         <div className="grouped-list profile-links"><button onClick={()=>setSheet('history')}><Clock size={19}/><span>История кошелька</span><ChevronRight size={17}/></button><button onClick={()=>navigate('assistant')}><MessageCircle size={19}/><span>Помощь</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('about')}><Info size={19}/><span>О приложении</span><ChevronRight size={17}/></button></div>
       </>}
       </div>
     </main>
-    <div className="nav-dock"><nav aria-label="Основная навигация">{tabs.map(tab=><button key={tab.id} className={screen===tab.id?'active':''} aria-current={screen===tab.id?'page':undefined} onClick={()=>navigate(tab.id)}><tab.icon size={22} strokeWidth={screen===tab.id?2:1.6}/><span>{tab.label}</span></button>)}</nav></div>
+    <div className="nav-dock"><Glass className="nav-glass"><nav aria-label="Основная навигация">{tabs.map(tab=><button key={tab.id} className={screen===tab.id?'active':''} aria-current={screen===tab.id?'page':undefined} onClick={()=>navigate(tab.id)}><tab.icon size={22} strokeWidth={screen===tab.id?'2':'1.6'}/><span>{tab.label}</span></button>)}</nav></Glass></div>
     {notice&&<div className="toast" role="status"><Check size={16}/>{notice}</div>}
     {product&&<Sheet title={product.name} onClose={()=>setProduct(null)}><div className="sheet-copy product-detail"><img src={product.image} alt={product.name} width={600} height={600}/><p>{product.description}</p><dl>{product.specs.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></div></Sheet>}
     {sheet&&<Sheet title={{wallet:'Кошелёк',history:'История',hours:'Часы работы',about:'О приложении'}[sheet]} onClose={()=>setSheet(null)}>
