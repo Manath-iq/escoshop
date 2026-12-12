@@ -1,5 +1,5 @@
 import {ADDRESS,APP_URL,ASSISTANT_INTRO,SELECTION_REPLY,SYSTEM,selectionRequest} from './policy';
-type Env={DB:D1Database;BOT_TOKEN:string;GEMINI_API_KEY:string;GEMINI_MODEL:string;WEBHOOK_SECRET:string};
+type Env={DB:D1Database;BOT_TOKEN:string;GEMINI_API_KEY?:string;GEMINI_MODEL?:string;WEBHOOK_SECRET:string};
 type Message={message_id:number;from?:{id:number;is_bot?:boolean};chat:{id:number;type:string};text?:string};
 type Update={update_id:number;message?:Message;callback_query?:{id:string;from:{id:number};message?:Message;data?:string}};
 const keyboard={inline_keyboard:[[{text:'Открыть приложение',web_app:{url:APP_URL}}],[{text:'Задать вопрос',callback_data:'assistant'},{text:'Адрес магазина',callback_data:'store'}]]};
@@ -13,6 +13,7 @@ async function telegram(env:Env,method:string,body:unknown){
 }
 const send=(env:Env,chat_id:number,text:string,reply_markup:unknown=menu)=>telegram(env,'sendMessage',{chat_id,text,reply_markup,link_preview_options:{is_disabled:true}});
 async function generate(env:Env,text:string){
+  if(!env.GEMINI_API_KEY||!env.GEMINI_MODEL)throw new Error('Assistant not configured');
   const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:generateContent`,{
     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},
     body:JSON.stringify({systemInstruction:{parts:[{text:SYSTEM}]},contents:[{role:'user',parts:[{text}]}],generationConfig:{temperature:0.2,maxOutputTokens:700}}),
@@ -67,6 +68,8 @@ async function handle(update:Update,env:Env){
   const state=await env.DB.prepare('SELECT assistant FROM bot_modes WHERE user_id=?').bind(user.id).first<{assistant:number}>();
   if(!state?.assistant){await send(env,chat,'Чтобы задать вопрос помощнику, нажми «Задать вопрос» или отправь /assistant.',keyboard);return;}
   if(selectionRequest(text)){await send(env,chat,SELECTION_REPLY);return;}
+  if(/(?:адрес|где\s+(?:вы|магазин)|как\s+добраться)/iu.test(text)){await send(env,chat,ADDRESS);return;}
+  if(!env.GEMINI_API_KEY||!env.GEMINI_MODEL){await send(env,chat,'ИИ-помощник пока подключается. Адрес магазина можно узнать через /store, приложение — открыть через /menu.');return;}
   const now=Math.floor(Date.now()/1000),day=new Date().toISOString().slice(0,10);
   const quota=await env.DB.prepare('INSERT INTO bot_usage(user_id,day,count,last_at) VALUES (?,?,1,?) ON CONFLICT(user_id,day) DO UPDATE SET count=count+1,last_at=excluded.last_at WHERE count<20 AND last_at<? RETURNING count').bind(user.id,day,now,now-5).first();
   if(!quota){await send(env,chat,'Слишком много вопросов подряд или достигнут дневной лимит помощника (20). Попробуй позже.');return;}

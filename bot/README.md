@@ -2,6 +2,8 @@
 
 Separate Worker `esco-info-bot`. Does not build or deploy the Mini App frontend.
 
+Basic bot is deployed and webhook active. `/start`, global menu, address and commands work without Gemini. Deployment verification processed 23 queued updates and initialized four chats. Gemini remains unconfigured because Google rejected the supplied key (HTTP 400).
+
 - `/start`: greeting, application button, assistant and address buttons.
 - `/assistant`: starts informational question mode; `/menu` exits.
 - `/store`: confirmed address and external map.
@@ -9,7 +11,7 @@ Separate Worker `esco-info-bot`. Does not build or deploy the Mini App frontend.
 - Text-only, private chats; no unsolicited messages.
 - Assistant covers shop facts, neutral label meanings and nicotine risks. It does not recommend products, nicotine strength, purchases, recipes or device settings.
 
-Secrets: BOT_TOKEN, GEMINI_API_KEY, GEMINI_MODEL, WEBHOOK_SECRET. `scripts/activate-info-bot.mjs` from the repository root, through the private runner, validates credentials, picks an available Flash Lite model, deploys and configures commands/webhook. No secrets in command arguments, code, git or logs.
+Required secrets: BOT_TOKEN, WEBHOOK_SECRET. Optional Gemini secrets: GEMINI_API_KEY, GEMINI_MODEL. `scripts/activate-basic-bot.mjs` activates greetings/menu independently. `scripts/activate-info-bot.mjs` from the repository root, through the private runner, validates Gemini credentials, picks an available Flash Lite model, deploys and configures commands/webhook. No secrets in command arguments, code, git or logs.
 
 D1 keeps update IDs for seven days, usage counters for two days, and assistant-mode state. It does not keep question or answer text. Maximum 20 AI questions per user/day, at least five seconds between them. Input capped at 1,200 characters; model timeout 20 seconds. Provider billing limits must be set in the Google project; this is not a global spending cap.
 
