@@ -1,0 +1,69 @@
+/* Appearance follows Telegram, or OS when outside Telegram. No manual switch.
+   Brand panels and lime accents remain the same in both appearances. */
+:root[data-appearance=dark]{--bg:#101010;--surface:#1b1b1b;--text:#f4efe6;--muted:#aaa399;--line:#f8f0e21a;--accent:#d7b4ab;color-scheme:dark;background:#101010;color:#f4efe6}
+[data-appearance=dark] body,[data-appearance=dark] .app-shell,[data-appearance=dark] .app-header{background:#101010;color:#f4efe6}
+[data-appearance=dark] .app-header h1,[data-appearance=dark] .greeting h1{color:#ede7de}
+[data-appearance=dark] .brand-wordmark{filter:none;mix-blend-mode:screen}
+[data-appearance=dark] .avatar{background:#252220;border-color:#ffffff16;color:#e0d1bb}
+[data-appearance=dark] .greeting-city,[data-appearance=dark] .home-footer{color:#aaa094}
+[data-appearance=dark] .home-footer>span{background:#ffffff16}
+[data-appearance=dark] .icon-button,[data-appearance=dark] .back-button{color:#c8bfb4}
+[data-appearance=dark] .assistant-row{border-color:#ffffff16}
+[data-appearance=dark] .assistant-row>span:first-child{color:#ece6dc}
+[data-appearance=dark] .assistant-row>span:last-child{color:#d2e8a2}
+[data-appearance=dark] .assistant-row>span:first-child>svg{color:#c4baad}
+[data-appearance=dark] .home-small-links button{color:#bcb3a6}
+[data-appearance=dark] .home-small-links button+button{border-color:#ffffff16}
+[data-appearance=dark] .catalog-brand-heading h2,[data-appearance=dark] .catalog-card strong,[data-appearance=dark] .catalog-empty h2{color:#f4efe6}
+[data-appearance=dark] .catalog-brand-heading>span{color:#c0fa38}
+[data-appearance=dark] .catalog-brand-heading small,[data-appearance=dark] .catalog-card small,[data-appearance=dark] .catalog-card>span:last-of-type,[data-appearance=dark] .catalog-reference,[data-appearance=dark] .catalog-empty p{color:#b4a99a}
+[data-appearance=dark] .catalog-search{background:#1c1c1b;border-color:#ffffff18;color:#b8afa1}
+[data-appearance=dark] .catalog-search input{color:#eee7dd}
+[data-appearance=dark] .catalog-search input::placeholder{color:#a89e90}
+[data-appearance=dark] .catalog-categories button{color:#b6ad9e}
+[data-appearance=dark] .catalog-categories button[aria-pressed=true]{color:#20270e}
+[data-appearance=dark] .catalog-image{background:#20201e;border-color:#ffffff08}
+[data-appearance=dark] .catalog-card{border-color:#ffffff12}
+[data-appearance=dark] .catalog-store-link{color:#d8e8b1}
+[data-appearance=dark] .screen-intro .section-label{color:#c0fa38}
+[data-appearance=dark] .screen-intro h2{color:#f5eee2}
+[data-appearance=dark] .screen-intro p,[data-appearance=dark] .screen-note{color:#b6aa99}
+[data-appearance=dark] .grouped-list{background:#1b1b1a}
+[data-appearance=dark] .grouped-list button{color:#ece5da}
+[data-appearance=dark] .grouped-list button>svg:first-child{color:#ccdda6}
+[data-appearance=dark] .grouped-list button>svg:last-child{color:#9a8f7f}
+[data-appearance=dark] .button-secondary{background:#2b2925;color:#f1e9dc}
+[data-appearance=dark] .assistant-intro{border-color:#ffffff1c}
+[data-appearance=dark] .assistant-intro h2{color:#f5eee2}
+[data-appearance=dark] .assistant-intro p,[data-appearance=dark] .faq-item p{color:#b7ab9b}
+[data-appearance=dark] .faq-item button{color:#e9e1d4}
+[data-appearance=dark] .faq-item button>svg{color:#c0fa38}
+[data-appearance=dark] .profile-identity h2{color:#f4eee2}
+[data-appearance=dark] .profile-identity p{color:#b6aa99}
+[data-appearance=dark] .sheet,[data-appearance=dark] .sheet-footer{background:#171615;color:#f3ebde;border-color:#ffffff1c}
+[data-appearance=dark] .sheet-copy h2{color:#f2e5d3}
+[data-appearance=dark] .sheet-copy p{color:#bfb19f}
+[data-appearance=dark] .sheet-copy>svg,[data-appearance=dark] .info-number{color:#c0fa38}
+[data-appearance=dark] .sheet-copy .brand-wordmark{filter:none}
+[data-appearance=dark] .history-list>div{color:#e9dfd0}
+[data-appearance=dark] .history-list strong{color:#d7e8b3}
+[data-appearance=dark] .product-detail>img{background:#22211f}
+[data-appearance=dark] .product-detail dt{color:#b7aa99}
+[data-appearance=dark] .product-detail dd{color:#ece3d5}
+[data-appearance=dark] .error-banner{background:#3a2025;color:#f7d9dc}
+[data-appearance=dark] .error-banner button{color:#ffbbc8}
+[data-appearance=dark] .admin-catalog{color:#f1e8da}
+[data-appearance=dark] .admin-intro>span,[data-appearance=dark] .admin-product small{color:#b7a995}
+[data-appearance=dark] .admin-back{color:#d2e4aa}
+[data-appearance=dark] .admin-product>img{background:#24221f}
+[data-appearance=dark] .delete-product{color:#ffacb6}
+[data-appearance=dark] .product-form>label,[data-appearance=dark] .form-two>label,[data-appearance=dark] .product-form legend{color:#c6b9a7}
+[data-appearance=dark] .product-form input:not([type=file]),[data-appearance=dark] .product-form textarea{background:#22211f;color:#f3eadb;border-color:#ffffff20}
+[data-appearance=dark] .photo-picker{background:#22211f;border-color:#ad9a7966}
+[data-appearance=dark] .photo-picker-preview,[data-appearance=dark] .photo-picker>span:last-of-type,[data-appearance=dark] .add-spec{color:#d0e3a5}
+[data-appearance=dark] .form-error{color:#ffb3bf}
+[data-appearance=dark] .admin-confirm{background:#1d1b18;color:#f2e8d8;border-color:#ffffff26}
+[data-appearance=dark] .admin-confirm p{color:#bbaa92}
+[data-appearance=dark] .bonus-card-meta,[data-appearance=dark] .bonus-interaction-hint{color:#afa18c}
+[data-appearance=dark] .bonus-card-meta button{color:#cbe89c}
+[data-appearance=dark] .bonus-card-stage .esco-credit-card:focus-visible{outline-color:#c0fa38}

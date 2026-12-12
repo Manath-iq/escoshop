@@ -1,0 +1,28 @@
+/* Real TactileCreditCard hull. The colored artwork lives behind it, not on it. */
+.bonus-card-section{margin-top:4px}
+.bonus-card-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:1.5857;border-radius:22px;perspective:900px;touch-action:pan-y}
+.bonus-card-art{position:absolute;inset:0;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 0 0,#b42a4666,transparent 55%),radial-gradient(ellipse at 100% 100%,#a1bd3e24,transparent 55%),#141311;pointer-events:none}
+.bonus-card-art>span{position:absolute;top:24%;left:3%;font-size:clamp(4rem,21vw,6.7rem);font-weight:850;letter-spacing:-.08em;line-height:1;color:#fff7df09;transform:rotate(-9deg);white-space:nowrap}
+.bonus-card-art>i{position:absolute;width:68%;height:150%;border:1px solid #faffcb14;border-radius:50%;right:-30%;top:-45%;transform:rotate(-25deg);box-shadow:0 0 0 19px #faffcb03,0 0 0 40px #faffcb02}
+.bonus-card-stage .esco-credit-card{position:relative;display:block;width:100%;height:100%;min-height:0;aspect-ratio:1.5857;padding:21px;border-radius:22px;background:transparent;border:0;box-shadow:none;cursor:pointer;color:#fff8ed;outline:none;text-align:left;touch-action:pan-y;--perspective-3d:900px;--card-pad:21px}
+.bonus-card-stage .esco-credit-card:focus-visible{outline:2px solid #8e1531;outline-offset:5px}
+.bonus-card-stage .credit-card-inner{position:absolute;inset:var(--card-pad);height:auto;width:auto;display:block;pointer-events:none}
+.bonus-card-content{height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;color:#fff8ed;pointer-events:none}
+.bonus-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.bonus-brand{font-size:17px;letter-spacing:-.5px;font-weight:800;line-height:1}.bonus-brand small{display:block;color:#d2d5b5;font-size:8px;font-weight:450;letter-spacing:1.5px;margin-top:6px}
+.bonus-membership{font-size:8px;line-height:1.5;color:#d0c4b4;max-width:70px;text-align:right}
+.bonus-card-middle>span{font-size:9px;line-height:1.4;color:#cfbdb5}
+.bonus-card-stage .wallet-balance{display:block;font-size:43px;line-height:1.2;font-weight:550;letter-spacing:-1.5px;color:#fff8ed;font-variant-numeric:tabular-nums;margin:5px 0 0;text-shadow:0 1px 8px #0007}
+.bonus-card-stage .wallet-balance small{font-size:11px;font-weight:400;color:#d6c8b6;letter-spacing:0;margin-left:8px}
+.bonus-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bonus-holder{font-size:10px;line-height:1.3;color:#e0d9cd;max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bonus-seal{display:grid;place-items:center;width:28px;height:28px;color:#c2f478}
+.bonus-card-stage .credit-card-fallback{box-shadow:inset 0 1px 0 #ffffff4a,inset 0 -1px 0 #ffffff20;background:linear-gradient(125deg,#ffffff0a,transparent 65%)}
+.credit-card-fallback>.bonus-card-content{position:absolute;inset:var(--card-pad);height:auto}
+.bonus-card-stage[data-pressed=true] .credit-card-fallback{background:#ffffff0c}
+.bonus-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:#78685b;font-size:9px;min-height:36px}
+.bonus-card-meta button{display:flex;align-items:center;gap:5px;min-height:44px;min-width:44px;font-size:11px;color:#921631}
+.bonus-interaction-hint{text-align:center;font-size:9px;line-height:1.5;color:#807568;min-height:14px;margin:0}
+.bonus-card-section+.profile-links{margin-top:15px}
+@media(max-width:375px){.bonus-card-stage .esco-credit-card{padding:18px;--card-pad:18px}.bonus-card-stage .wallet-balance{font-size:39px}.bonus-brand{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.bonus-card-stage,.bonus-card-stage .esco-credit-card{transform:none!important;will-change:auto!important}}

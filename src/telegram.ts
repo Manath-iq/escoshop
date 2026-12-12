@@ -11,30 +11,38 @@ export function haptic(kind:'selection'|'light'|'success') {
   else h?.notificationOccurred?.('success');
 }
 export function setupTelegram() {
-  const tg=telegram(); if(!tg) return ()=>{};
+  const tg=telegram();
+  const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+  const inTelegram=Boolean(tg?.initData);
   const update=()=>{
-    document.documentElement.dataset.telegramTheme=tg.colorScheme;
-    if(tg.viewportStableHeight) document.documentElement.style.setProperty('--app-height',`${tg.viewportStableHeight}px`);
+    const theme=inTelegram&&tg?tg.colorScheme:(systemTheme.matches?'dark':'light');
+    document.documentElement.dataset.telegramTheme=theme;
+    document.documentElement.dataset.appearance=theme;
+    document.documentElement.style.colorScheme=theme;
+    const background=theme==='dark'?'#101010':'#f8f3eb';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',background);
+    if(tg?.viewportStableHeight) document.documentElement.style.setProperty('--app-height',`${tg.viewportStableHeight}px`);
     for(const side of ['top','bottom','left','right'] as const) {
       // Device insets and Telegram overlay controls occupy separate regions.
-      const inset=supports('8.0')?(tg.safeAreaInset?.[side]||0)+(tg.contentSafeAreaInset?.[side]||0):0;
+      const inset=supports('8.0')?(tg?.safeAreaInset?.[side]||0)+(tg?.contentSafeAreaInset?.[side]||0):0;
       document.documentElement.style.setProperty(`--safe-${side}`,`${inset}px`);
     }
-    document.documentElement.dataset.fullscreen=String(!!tg.isFullscreen);
-    if(supports('6.9')) tg.setHeaderColor?.('#f8f3eb');
-    if(supports('6.1')) tg.setBackgroundColor?.('#f8f3eb');
-    if(supports('7.10')) tg.setBottomBarColor?.('#f8f3eb');
+    document.documentElement.dataset.fullscreen=String(!!tg?.isFullscreen);
+    if(supports('6.9')) tg?.setHeaderColor?.(background);
+    if(supports('6.1')) tg?.setBackgroundColor?.(background);
+    if(supports('7.10')) tg?.setBottomBarColor?.(background);
   };
-  const mobile=tg.platform==='ios'||tg.platform==='android';
-  update(); tg.ready?.(); if(mobile)tg.expand?.();
+  const mobile=tg?.platform==='ios'||tg?.platform==='android';
+  update(); tg?.ready?.(); if(mobile)tg?.expand?.();
   const events=['themeChanged','viewportChanged',...(supports('8.0')?['safeAreaChanged','contentSafeAreaChanged','fullscreenChanged','fullscreenFailed']:[])];
-  events.forEach(e=>tg.onEvent?.(e,update));
-  if(mobile&&tg.initData&&supports('8.0')&&!tg.isFullscreen){
+  events.forEach(e=>tg?.onEvent?.(e,update));
+  systemTheme.addEventListener('change',update);
+  if(mobile&&tg?.initData&&supports('8.0')&&!tg.isFullscreen){
     try {tg.requestFullscreen?.();} catch { /* Expanded view remains usable on unsupported clients. */ }
   }
   const viewport=window.visualViewport;
   const keyboard=()=>{document.documentElement.dataset.keyboard=String(!!viewport&&window.innerHeight-viewport.height>150&&(document.activeElement instanceof HTMLInputElement||document.activeElement instanceof HTMLTextAreaElement));};
   viewport?.addEventListener('resize',keyboard);
   document.addEventListener('focusout',keyboard);
-  return ()=>{events.forEach(e=>tg.offEvent?.(e,update));viewport?.removeEventListener('resize',keyboard);document.removeEventListener('focusout',keyboard);};
+  return ()=>{events.forEach(e=>tg?.offEvent?.(e,update));systemTheme.removeEventListener('change',update);viewport?.removeEventListener('resize',keyboard);document.removeEventListener('focusout',keyboard);};
 }
