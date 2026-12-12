@@ -6,6 +6,8 @@ Latest visual direction follows the supplied posters: warm paper #f8f3eb, crimso
 
 Request fullscreen/expand automatically only on Telegram iOS/Android, never macOS/desktop/web clients.
 
+Owner explicitly requires fixed-scale Mini App: viewport minimum/maximum scale 1, no pinch/double-tap magnification, WebKit gesture and trackpad pinch guards in src/viewport.ts. Preserve single-finger panning, native text input, keyboard accessibility, and card interaction. Inputs remain at least 16px to prevent iOS focus magnification. Do not replace this with touch-action:none on the whole app.
+
 Appearance follows Telegram colorScheme/themeChanged, or OS prefers-color-scheme outside Telegram. No manual theme switch. Red/lime brand accents remain stable. The profile card uses real TactileCreditCard with custom membership content, never fake bank credentials; press feedback stays on-card, explanation uses the separate info button. See docs/bonus-card-and-themes.md.
 
 Admin panel is for ordinary unregulated products only; server-verified admin IDs: 726186585, 784079458. Product edits and photos persist in D1. No checkout or regulated catalog. Do not invent inventory. Do not delete saved administrator records during a visual change.

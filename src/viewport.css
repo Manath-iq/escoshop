@@ -1,0 +1,7 @@
+/* Explicit owner requirement: fixed-scale app, not a zoomable document.
+   Two-axis native panning stays available; pinch-zoom and double-tap zoom do not. */
+html,body,#root,.app-shell,dialog{touch-action:pan-x pan-y}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,textarea,select{font-size:max(16px,1rem)}
+img,svg{-webkit-user-drag:none}
+.app-header,.nav-dock,.brand-poster,.catalog-card,.store-summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

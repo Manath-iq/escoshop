@@ -13,6 +13,8 @@ import {products as initialProducts} from './catalog';
 import './brand.css';
 import {BonusCard} from './BonusCard';
 import './themes.css';
+import {setupAppViewport} from './viewport';
+import './viewport.css';
 
 type Screen='home'|'catalog'|'store'|'assistant'|'profile'|'admin';
 type SheetName='wallet'|'history'|'hours'|'about'|null;
@@ -58,6 +60,7 @@ function App(){
   const [question,setQuestion]=useState<number|null>(null);
   const scroller=useRef<HTMLElement>(null),heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>setupTelegram(),[]);
+  useEffect(()=>setupAppViewport(),[]);
   async function refreshCatalog(){
     const response=await fetch('/api/products');
     if(!response.ok)throw new Error('Не удалось загрузить каталог');
