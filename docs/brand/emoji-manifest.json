@@ -1,0 +1,55 @@
+{
+  "source": "https://t.me/addemoji/emodzi_eskoshop_by_TgEmodziBot",
+  "title": "Эмодзи эскошоп @TgEmodziBot",
+  "items": [
+    {
+      "index": 0,
+      "file": "000.webp",
+      "emoji": "🤩",
+      "customEmojiId": "5197651773875066863",
+      "preview": false
+    },
+    {
+      "index": 1,
+      "file": "001.webp",
+      "emoji": "🤩",
+      "customEmojiId": "5199669549510731689",
+      "preview": false
+    },
+    {
+      "index": 2,
+      "file": "002.webp",
+      "emoji": "🤩",
+      "customEmojiId": "5199420188004493512",
+      "preview": false
+    },
+    {
+      "index": 3,
+      "file": "003.webp",
+      "emoji": "🤩",
+      "customEmojiId": "5199883262788412353",
+      "preview": false
+    },
+    {
+      "index": 4,
+      "file": "004.webp",
+      "emoji": "🤩",
+      "customEmojiId": "5199876227631980108",
+      "preview": false
+    },
+    {
+      "index": 5,
+      "file": "005.webp",
+      "emoji": "🤩",
+      "customEmojiId": "5197522508244360010",
+      "preview": false
+    },
+    {
+      "index": 6,
+      "file": "006.webp",
+      "emoji": "🤩",
+      "customEmojiId": "5199491514526374039",
+      "preview": false
+    }
+  ]
+}

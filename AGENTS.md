@@ -2,7 +2,7 @@
 
 React + TypeScript + Vite + Cloudflare Workers, cf CLI configuration. Work on feat/esco-miniapp; do not modify main.
 
-Current direction: black and violet, native-height app shell, fixed header and tab bar, one content scroll container, system typography and SVG icons. Latest user request restores an Apple/consumer-electronics reference catalog and restrained Tactile Glass on navigation and wallet only. Keep the glass content in one block wrapper to avoid library flex-layout bugs; use static fallback for reduced motion / no WebGL2. Do not claim the reference products are in stock. No inflated pills, Manrope, green or icy-blue palettes. Russian copy, no checkout or regulated catalog. Historical image briefs describe rejected directions and are not current implementation instructions.
+Current direction: true black surfaces, violet only as a small accent/glow, native-height app shell, fixed header, floating Tactile Glass capsule with no full-width backing plate, one content scroll container, system typography and SVG icons. Tactile Glass on navigation, store summary and wallet. Keep glass content in one block wrapper; static fallback for reduced motion / no WebGL2. User explicitly requested the admin panel for iPhones and ordinary electronics only; server-verified admin IDs are 726186585 and 784079458. Catalog edits and photos persist in D1; see docs/catalog-admin.md. No checkout or regulated catalog. Historical image briefs describe rejected directions and are not current implementation instructions.
 
 Secrets only in gitignored .dev.vars or Cloudflare Secrets. Never place tokens in source, commands, prompts, reports or logs. Telegram identity must be validated on the Worker; local browser profile is development-only.
 

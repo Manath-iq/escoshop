@@ -1,4 +1,5 @@
 export type Product = {
+  revision?: number;
   id: string;
   name: string;
   brand: string;

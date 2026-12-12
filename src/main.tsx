@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowUpRight,Check,ChevronRight,House,LayoutGrid,MapPin,UserRound,X,Plus,Minus,Navigation,Copy,MessageCircle,Info,Clock,ArrowLeft,Send} from 'lucide-react';
+import {ArrowUpRight,Check,ChevronRight,House,LayoutGrid,MapPin,UserRound,X,Plus,Minus,Navigation,Copy,MessageCircle,Info,Clock,ArrowLeft,Send,Settings2} from 'lucide-react';
 import '@fontsource-variable/inter';
 import {haptic,setupTelegram,supports,telegram} from './telegram';
 import type {TelegramUser} from '../worker/auth';
@@ -8,8 +8,10 @@ import './styles.css';
 import {CatalogScreen} from './CatalogScreen';
 import type {Product} from './catalog';
 import {Glass} from './Glass';
+import {AdminCatalog} from './AdminCatalog';
+import {products as initialProducts} from './catalog';
 
-type Screen='home'|'catalog'|'store'|'assistant'|'profile';
+type Screen='home'|'catalog'|'store'|'assistant'|'profile'|'admin';
 type SheetName='wallet'|'history'|'hours'|'about'|null;
 const tabs=[{id:'home',label:'Главная',icon:House},{id:'catalog',label:'Каталог',icon:LayoutGrid},{id:'assistant',label:'Помощник',icon:MessageCircle},{id:'profile',label:'Профиль',icon:UserRound}] as const;
 const ADDRESS='Нижнекамск, Рамус Молл, ул. Сююмбике, 7, первый этаж';
@@ -21,6 +23,8 @@ const faq=[
   {question:'Какие часы работы?',answer:'Часы работы пока не указаны. Уточните их в торговом центре перед поездкой.'},
   {question:'О чём можно спросить помощника?',answer:'Об адресе магазина, общих обозначениях на упаковке и рисках никотина. Помощник не подбирает товары или крепость и не оформляет покупки.'}
 ];
+
+function BrandWordmark(){return <img className="brand-wordmark" src="/assets/brand/escoshop-wordmark.webp" width={210} height={39} alt="ESCOSHOP"/>;}
 
 function Avatar({user}:{user:TelegramUser|null}){
   const [failed,setFailed]=useState(false);
@@ -43,11 +47,21 @@ function App(){
   const [sheet,setSheet]=useState<SheetName>(null);
   const [product,setProduct]=useState<Product|null>(null);
   const [user,setUser]=useState<TelegramUser|null>(null);
+  const [admin,setAdmin]=useState(false);
+  const [catalog,setCatalog]=useState<Product[]>(local?initialProducts:[]);
+  const [catalogLoading,setCatalogLoading]=useState(!local),[catalogError,setCatalogError]=useState('');
   const [auth,setAuth]=useState<'loading'|'ready'|'guest'|'error'>('loading');
   const [error,setError]=useState(''),[notice,setNotice]=useState(''),[retry,setRetry]=useState(0);
   const [question,setQuestion]=useState<number|null>(null);
   const scroller=useRef<HTMLElement>(null),heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>setupTelegram(),[]);
+  async function refreshCatalog(){
+    const response=await fetch('/api/products');
+    if(!response.ok)throw new Error('Не удалось загрузить каталог');
+    const data=await response.json() as {products:Product[]};setCatalog(data.products);setCatalogError('');
+  }
+  const loadCatalog=()=>{setCatalogLoading(true);void refreshCatalog().catch(()=>setCatalogError('Не удалось загрузить товары. Проверь соединение.')).finally(()=>setCatalogLoading(false));};
+  useEffect(()=>{if(!local||telegram()?.initData)loadCatalog();},[]);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),3000);return ()=>clearTimeout(timer);},[notice]);
   useEffect(()=>{
     const controller=new AbortController();let active=true;
@@ -56,8 +70,8 @@ function App(){
       if(!initData){if(local){setUser({id:0,first_name:'Александр',last_name:'Миронов'});setAuth('ready');}else setAuth('guest');return;}
       try{
         const response=await fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData}),signal:controller.signal});
-        const data=await response.json() as {user:TelegramUser;error:string};if(!response.ok)throw new Error(data.error);
-        if(active){setUser(data.user);setAuth('ready');}
+        const data=await response.json() as {user:TelegramUser;error:string;isAdmin?:boolean};if(!response.ok)throw new Error(data.error);
+        if(active){setUser(data.user);setAdmin(data.isAdmin===true);setAuth('ready');}
       }catch(e){if(active){setAuth('error');setError(e instanceof Error?e.message:'Не удалось загрузить профиль');}}
     }void init();return ()=>{active=false;controller.abort();};
   },[retry]);
@@ -70,20 +84,21 @@ function App(){
     const tg=telegram();if(tg?.initData&&supports('6.1')&&tg.openTelegramLink){tg.openTelegramLink(url);}else window.open(url,'_blank','noopener,noreferrer');
   };
   const copy=()=>void navigator.clipboard.writeText(ADDRESS).then(()=>{setNotice('Адрес скопирован');haptic('success');}).catch(()=>setNotice('Не удалось скопировать. Адрес указан на экране.'));
-  const title={home:'Главная',catalog:'Каталог',store:'Магазин',assistant:'Помощник',profile:'Профиль'}[screen];
+  const title={home:'Главная',catalog:'Каталог',store:'Магазин',assistant:'Помощник',profile:'Профиль',admin:'Управление каталогом'}[screen];
   return <div className="app-shell">
-    <header className="app-header"><div className="header-leading">{screen==='home'?<span className="wordmark">esco<span>shop</span></span>:<><button className="icon-button back-button" onClick={back} aria-label="Назад"><ArrowLeft size={22}/></button><h1 ref={heading} tabIndex={-1}>{title}</h1></>}</div><button className="avatar-button" onClick={()=>navigate('profile')} aria-label="Мой профиль"><Avatar user={user}/></button></header>
+    <header className="app-header"><div className="header-leading">{screen==='home'?<BrandWordmark/>:<><button className="icon-button back-button" onClick={back} aria-label="Назад"><ArrowLeft size={22}/></button><h1 ref={heading} tabIndex={-1}>{title}</h1></>}</div><button className="avatar-button" onClick={()=>navigate('profile')} aria-label="Мой профиль"><Avatar user={user}/></button></header>
     <main className="screen-scroll" ref={scroller}>
       <div className="screen-content" key={screen}>
       {auth==='error'&&<div className="error-banner" role="alert"><span>{error}</span><button onClick={()=>setRetry(r=>r+1)}>Повторить вход</button></div>}
       {screen==='home'&&<>
-        <div className="greeting"><h1 ref={heading} tabIndex={-1}>{user?`Привет, ${user.first_name}.`:'Привет. Это Esco.'}</h1><p>Всё нужное — под рукой.</p></div>
-        <button className="store-summary" onClick={()=>navigate('store')}><span className="store-monogram">e.</span><span><strong>Esco · Рамус Молл</strong><small>Нижнекамск · первый этаж</small></span><ChevronRight size={19}/></button>
+        <div className="greeting"><h1 ref={heading} tabIndex={-1}>{user?`Привет, ${user.first_name}.`:'Привет. Это Esco.'}</h1><p>Техника. Свои люди. Esco.</p></div>
+        <div className="store-glass-stage"><Glass className="store-glass"><button className="store-summary" onClick={()=>navigate('store')}><span className="store-monogram"><MapPin size={24}/></span><span><strong>Esco · Рамус Молл</strong><small>Нижнекамск · первый этаж</small></span><ChevronRight size={19}/></button></Glass></div>
         <div className="quick-actions"><button onClick={()=>navigate('catalog')}><LayoutGrid size={23}/><span>Открыть каталог</span></button><button onClick={()=>navigate('assistant')}><MessageCircle size={23}/><span>Задать вопрос</span></button></div>
         <h2 className="section-label">Информация</h2><div className="grouped-list"><button onClick={()=>setSheet('hours')}><Clock size={19}/><span>Часы работы</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('about')}><Info size={19}/><span>О приложении</span><ChevronRight size={17}/></button><button onClick={()=>openBot()}><Send size={18}/><span>Telegram-бот Esco</span><ArrowUpRight size={17}/></button></div>
         <div className="home-footer"><span className="status-dot"/> Информация магазина в Telegram</div>
       </>}
-      {screen==='catalog'&&<CatalogScreen onStore={()=>navigate('store')} onProduct={setProduct}/>}
+      {screen==='catalog'&&<CatalogScreen products={catalog} loading={catalogLoading} error={catalogError} onRetry={loadCatalog} onStore={()=>navigate('store')} onProduct={setProduct}/>}
+      {screen==='admin'&&admin&&<AdminCatalog products={catalog} onRefresh={refreshCatalog} onNotice={setNotice}/>}
       {screen==='store'&&<>
         <div className="screen-intro"><span className="section-label">Нижнекамск</span><h2>Рамус Молл</h2><p>ул. Сююмбике, 7</p></div>
         <div className="location-panel"><MapPin size={29}/><div><strong>Первый этаж</strong><span>Магазин Esco</span></div><span className="floor-number" aria-hidden="true">01</span></div>
@@ -100,18 +115,18 @@ function App(){
       {screen==='profile'&&<>
         <div className="profile-identity"><Avatar user={user}/><div><h2>{auth==='loading'?'Подключаем профиль…':user?[user.first_name,user.last_name].filter(Boolean).join(' '):'Гость'}</h2><p>{user?.username?'@'+user.username:user?'Профиль Telegram':'Открой приложение из Telegram'}</p></div></div>
         <div className="wallet-stage"><Glass className="wallet-glass"><button className="wallet-card" onClick={()=>setSheet('wallet')} aria-label="Открыть кошелёк"><span className="wallet-card-top"><strong>esco<span>club</span></strong><Info size={18}/></span><span className="wallet-caption">Кошелёк впечатлений</span><span className="wallet-balance">1 280<small>ед.</small></span><span className="wallet-card-bottom">Без денежной стоимости</span></button></Glass></div>
-        <div className="grouped-list profile-links"><button onClick={()=>setSheet('history')}><Clock size={19}/><span>История кошелька</span><ChevronRight size={17}/></button><button onClick={()=>navigate('assistant')}><MessageCircle size={19}/><span>Помощь</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('about')}><Info size={19}/><span>О приложении</span><ChevronRight size={17}/></button></div>
+        <div className="grouped-list profile-links">{admin&&<button onClick={()=>navigate('admin')}><Settings2 size={19}/><span>Управление каталогом</span><ChevronRight size={17}/></button>}<button onClick={()=>setSheet('history')}><Clock size={19}/><span>История кошелька</span><ChevronRight size={17}/></button><button onClick={()=>navigate('assistant')}><MessageCircle size={19}/><span>Помощь</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('about')}><Info size={19}/><span>О приложении</span><ChevronRight size={17}/></button></div>
       </>}
       </div>
     </main>
-    <div className="nav-dock"><Glass className="nav-glass"><nav aria-label="Основная навигация">{tabs.map(tab=><button key={tab.id} className={screen===tab.id?'active':''} aria-current={screen===tab.id?'page':undefined} onClick={()=>navigate(tab.id)}><tab.icon size={22} strokeWidth={screen===tab.id?'2':'1.6'}/><span>{tab.label}</span></button>)}</nav></Glass></div>
+    <div className="nav-dock"><Glass className="nav-glass" navigation><nav aria-label="Основная навигация">{tabs.map(tab=><button key={tab.id} className={screen===tab.id?'active':''} aria-current={screen===tab.id?'page':undefined} onClick={()=>navigate(tab.id)}><tab.icon size={22} strokeWidth={screen===tab.id?'2':'1.6'}/><span>{tab.label}</span></button>)}</nav></Glass></div>
     {notice&&<div className="toast" role="status"><Check size={16}/>{notice}</div>}
     {product&&<Sheet title={product.name} onClose={()=>setProduct(null)}><div className="sheet-copy product-detail"><img src={product.image} alt={product.name} width={600} height={600}/><p>{product.description}</p><dl>{product.specs.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></div></Sheet>}
     {sheet&&<Sheet title={{wallet:'Кошелёк',history:'История',hours:'Часы работы',about:'О приложении'}[sheet]} onClose={()=>setSheet(null)}>
       {sheet==='wallet'&&<div className="sheet-copy"><span className="info-number">1 280<small>ед.</small></span><h2>Не деньги.<br/>Просто впечатления.</h2><p>Заранее заполненный пример кошелька. Единицы не начисляются за покупки. Их нельзя купить, потратить, обменять или вывести.</p></div>}
       {sheet==='history'&&<div className="sheet-copy"><p className="history-note">Пример наполнения. Не реальные начисления.</p><div className="history-list">{[{name:'Первое знакомство',value:'+1 000'},{name:'Новые открытия',value:'+400'},{name:'Маленький ритуал',value:'−120'}].map(item=><div key={item.name}><span>{item.name}</span><strong>{item.value}</strong></div>)}</div></div>}
       {sheet==='hours'&&<div className="sheet-copy"><Clock size={28}/><h2>Уточни перед визитом.</h2><p>Подтверждённые часы работы пока не указаны. Уточните расписание в торговом центре «Рамус Молл».</p></div>}
-      {sheet==='about'&&<div className="sheet-copy"><span className="wordmark">esco<span>shop</span></span><h2>Esco в Telegram</h2><p>Информация о магазине, маршрут, личный профиль и информационный помощник. Без отдельной регистрации.</p><p>Вопросы ИИ-помощнику передаются Google Gemini. Не отправляйте личные данные. В приложении нет оформления заказов и оплаты.</p></div>}
+      {sheet==='about'&&<div className="sheet-copy"><BrandWordmark/><h2>Esco в Telegram</h2><p>Информация о магазине, маршрут, личный профиль и информационный помощник. Без отдельной регистрации.</p><p>Вопросы ИИ-помощнику передаются Google Gemini. Не отправляйте личные данные. В приложении нет оформления заказов и оплаты.</p></div>}
     </Sheet>}
   </div>;
 }

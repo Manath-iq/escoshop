@@ -21,9 +21,9 @@ export function setupTelegram() {
       document.documentElement.style.setProperty(`--safe-${side}`,`${inset}px`);
     }
     document.documentElement.dataset.fullscreen=String(!!tg.isFullscreen);
-    if(supports('6.9')) tg.setHeaderColor?.('#080809');
-    if(supports('6.1')) tg.setBackgroundColor?.('#080809');
-    if(supports('7.10')) tg.setBottomBarColor?.('#080809');
+    if(supports('6.9')) tg.setHeaderColor?.('#000000');
+    if(supports('6.1')) tg.setBackgroundColor?.('#000000');
+    if(supports('7.10')) tg.setBottomBarColor?.('#000000');
   };
   update(); tg.ready?.(); tg.expand?.();
   const events=['themeChanged','viewportChanged',...(supports('8.0')?['safeAreaChanged','contentSafeAreaChanged','fullscreenChanged','fullscreenFailed']:[])];
@@ -32,7 +32,7 @@ export function setupTelegram() {
     try {tg.requestFullscreen?.();} catch { /* Expanded view remains usable on unsupported clients. */ }
   }
   const viewport=window.visualViewport;
-  const keyboard=()=>{document.documentElement.dataset.keyboard=String(!!viewport&&window.innerHeight-viewport.height>150&&document.activeElement instanceof HTMLInputElement);};
+  const keyboard=()=>{document.documentElement.dataset.keyboard=String(!!viewport&&window.innerHeight-viewport.height>150&&(document.activeElement instanceof HTMLInputElement||document.activeElement instanceof HTMLTextAreaElement));};
   viewport?.addEventListener('resize',keyboard);
   document.addEventListener('focusout',keyboard);
   return ()=>{events.forEach(e=>tg.offEvent?.(e,update));viewport?.removeEventListener('resize',keyboard);document.removeEventListener('focusout',keyboard);};

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {products} from '../src/catalog';
 
 for(const width of [360,390,430]){
   test(`native shell and screens / ${width}`,async({page},testInfo)=>{
@@ -62,6 +63,7 @@ test('Telegram fullscreen and safe areas with fixed chrome',async({page},testInf
   });
   await page.route('**/telegram-web-app.js',r=>r.fulfill({body:''}));
   await page.route('**/api/session',r=>r.fulfill({json:{user:{id:42,first_name:'Анна'}}}));
+  await page.route('**/api/products',r=>r.fulfill({json:{products}}));
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-fullscreen','true');
   expect((await page.locator('.app-header').boundingBox())!.y).toBe(93);
