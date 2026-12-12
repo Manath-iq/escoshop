@@ -1,0 +1,10 @@
+/* Shared app controls: consistent geometry and native-feeling grouped actions. */
+.app-header{min-height:56px;padding-block:4px}.header-leading{gap:0;flex:1;min-width:0}.app-header h1{font-size:19px;line-height:1.25;font-weight:650;letter-spacing:-.45px;overflow-wrap:anywhere}
+.button{min-height:50px;border-radius:13px;font-size:14px;font-weight:600;padding:13px 17px;gap:9px}.button:active{transform:scale(.988)}
+.button-primary{box-shadow:inset 0 1px 0 #ffffff24}.button-secondary{font-weight:500}
+.grouped-list,.faq-list{border-radius:16px;overflow:hidden}.grouped-list{padding-inline:16px}.grouped-list button{min-height:56px;font-size:14px;gap:12px}.grouped-list button>svg:first-child{width:20px;height:20px;stroke-width:1.7}.grouped-list button>svg:last-child{width:15px;height:15px;stroke-width:1.8}.grouped-list button+button{position:relative;border-top:none}.grouped-list button+button:before{content:'';position:absolute;top:0;left:32px;right:0;height:1px;background:var(--line)}
+.faq-list{background:var(--surface);padding-inline:16px}.faq-item button{min-height:56px;font-size:13px;gap:14px}.faq-item button>svg{width:16px;height:16px}.faq-item p{padding-left:0;font-size:12px}
+.sheet-heading{padding:0 16px 8px 22px}.sheet-heading h1{font-size:19px;font-weight:650;letter-spacing:-.4px}.sheet-heading .icon-button{min-width:36px;min-height:36px;width:36px;height:36px;border-radius:50%;background:var(--surface);margin:4px}.sheet-heading .icon-button>svg{width:18px;height:18px}.sheet-footer{padding-top:12px}
+.catalog-search{border-radius:13px;min-height:48px}.catalog-search input{min-height:48px}.catalog-categories button{min-height:40px;font-weight:550;border-radius:10px}.catalog-empty-icon{box-shadow:none;border:none;border-radius:19px}
+.location-panel{border-radius:16px}.location-panel .floor-number{font-size:39px;letter-spacing:-2px}.admin-intro .button{margin-bottom:2px}.product-form{gap:17px}.admin-catalog>h2{margin-top:5px}.admin-product .icon-button{border-radius:10px;min-width:40px}.admin-product .icon-button:active{background:var(--surface)}
+[data-appearance=dark] .faq-list{background:var(--surface)}

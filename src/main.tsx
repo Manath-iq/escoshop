@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowUpRight,Check,ChevronRight,House,LayoutGrid,MapPin,UserRound,X,Plus,Minus,Navigation,Copy,MessageCircle,Info,Clock,ArrowLeft,Send,Settings2} from 'lucide-react';
+import {ArrowUpRight,Check,ChevronRight,House,LayoutGrid,MapPin,UserRound,X,Plus,Minus,Navigation,Copy,MessageCircle,Info,Clock,Settings2} from 'lucide-react';
 import '@fontsource-variable/inter';
 import {haptic,setupTelegram,supports,telegram} from './telegram';
 import type {TelegramUser} from '../worker/auth';
@@ -15,6 +15,8 @@ import {BonusCard} from './BonusCard';
 import './themes.css';
 import {setupAppViewport} from './viewport';
 import './viewport.css';
+import {useTelegramBack} from './useTelegramBack';
+import './controls.css';
 
 type Screen='home'|'catalog'|'store'|'assistant'|'profile'|'admin';
 type SheetName='wallet'|'history'|'hours'|'about'|null;
@@ -59,6 +61,8 @@ function App(){
   const [error,setError]=useState(''),[notice,setNotice]=useState(''),[retry,setRetry]=useState(0);
   const [question,setQuestion]=useState<number|null>(null);
   const scroller=useRef<HTMLElement>(null),heading=useRef<HTMLHeadingElement>(null);
+  const adminBack=useRef<(()=>boolean)|null>(null);
+  const scrollPositions=useRef<Partial<Record<Screen,number>>>({});
   useEffect(()=>setupTelegram(),[]);
   useEffect(()=>setupAppViewport(),[]);
   async function refreshCatalog(){
@@ -81,10 +85,16 @@ function App(){
       }catch(e){if(active){setAuth('error');setError(e instanceof Error?e.message:'Не удалось загрузить профиль');}}
     }void init();return ()=>{active=false;controller.abort();};
   },[retry]);
-  function navigate(next:Screen){if(next===screen)return;haptic('selection');setScreen(next);setHistory(h=>next==='home'?['home']:[...h,next]);setQuestion(null);setNotice('');}
-  function back(){if(product){setProduct(null);return;}if(sheet){setSheet(null);return;}const previous=history.at(-2)||'home';setScreen(previous);setHistory(h=>h.length>1?h.slice(0,-1):h);}
-  useEffect(()=>{scroller.current?.scrollTo({top:0});heading.current?.focus({preventScroll:true});},[screen]);
-  useEffect(()=>{if(!supports('6.1'))return;const button=telegram()?.BackButton;if(!button)return;if(screen!=='home'||sheet||product)button.show();else button.hide();button.onClick(back);return ()=>button.offClick(back);},[screen,sheet,product,history]);
+  function rememberScroll(){scrollPositions.current[screen]=scroller.current?.scrollTop||0;}
+  function navigate(next:Screen){if(next===screen)return;rememberScroll();haptic('selection');setScreen(next);setHistory(h=>{const index=h.lastIndexOf(next);return index>=0?h.slice(0,index+1):[...h,next];});setQuestion(null);setNotice('');}
+  function back(){
+    if(product){setProduct(null);return;}
+    if(sheet){setSheet(null);return;}
+    if(screen==='admin'&&adminBack.current?.())return;
+    rememberScroll();const previous=history.at(-2)||'home';setScreen(previous);setHistory(h=>h.length>1?h.slice(0,-1):h);setNotice('');
+  }
+  useEffect(()=>{scroller.current?.scrollTo({top:scrollPositions.current[screen]||0});heading.current?.focus({preventScroll:true});},[screen]);
+  useTelegramBack(screen!=='home'||!!sheet||!!product,back);
   const openBot=(assistant=false)=>{
     const url=BOT+(assistant?'?start=assistant':'');
     const tg=telegram();if(tg?.initData&&supports('6.1')&&tg.openTelegramLink){tg.openTelegramLink(url);}else window.open(url,'_blank','noopener,noreferrer');
@@ -92,7 +102,7 @@ function App(){
   const copy=()=>void navigator.clipboard.writeText(ADDRESS).then(()=>{setNotice('Адрес скопирован');haptic('success');}).catch(()=>setNotice('Не удалось скопировать. Адрес указан на экране.'));
   const title={home:'Главная',catalog:'Каталог',store:'Магазин',assistant:'Помощник',profile:'Профиль',admin:'Управление каталогом'}[screen];
   return <div className="app-shell">
-    <header className="app-header"><div className="header-leading">{screen==='home'?<BrandWordmark/>:<><button className="icon-button back-button" onClick={back} aria-label="Назад"><ArrowLeft size={22}/></button><h1 ref={heading} tabIndex={-1}>{title}</h1></>}</div><button className="avatar-button" onClick={()=>navigate('profile')} aria-label="Мой профиль"><Avatar user={user}/></button></header>
+    <header className="app-header"><div className="header-leading">{screen==='home'?<BrandWordmark/>:<h1 ref={heading} tabIndex={-1}>{title}</h1>}</div><button className="avatar-button" onClick={()=>navigate('profile')} aria-label="Мой профиль"><Avatar user={user}/></button></header>
     <main className="screen-scroll" ref={scroller}>
       <div className="screen-content" key={screen}>
       {auth==='error'&&<div className="error-banner" role="alert"><span>{error}</span><button onClick={()=>setRetry(r=>r+1)}>Повторить вход</button></div>}
@@ -104,7 +114,7 @@ function App(){
         <div className="home-footer">ESCOSHOP <span/> На связи. Рядом.</div>
       </>}
       {screen==='catalog'&&<CatalogScreen products={catalog} loading={catalogLoading} error={catalogError} onRetry={loadCatalog} onStore={()=>navigate('store')} onProduct={setProduct}/>}
-      {screen==='admin'&&admin&&<AdminCatalog products={catalog} onRefresh={refreshCatalog} onNotice={setNotice}/>}
+      {screen==='admin'&&admin&&<AdminCatalog products={catalog} onRefresh={refreshCatalog} onNotice={setNotice} backHandlerRef={adminBack}/>}
       {screen==='store'&&<>
         <div className="screen-intro"><span className="section-label">ESCO HOUSE / НИЖНЕКАМСК</span><h2>Рамус Молл</h2><p>ул. Сююмбике, 7</p></div>
         <div className="location-panel"><MapPin size={29}/><div><strong>Первый этаж</strong><span>Магазин Esco</span></div><span className="floor-number" aria-hidden="true">01</span></div>

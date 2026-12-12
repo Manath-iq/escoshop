@@ -6,6 +6,8 @@ Latest visual direction follows the supplied posters: warm paper #f8f3eb, crimso
 
 Request fullscreen/expand automatically only on Telegram iOS/Android, never macOS/desktop/web clients.
 
+Navigation back belongs to Telegram BackButton only: no custom back arrows in header/editor. One subscription via useTelegramBack; close the innermost sheet/confirmation/editor first, then route history, hide on home. Keep explicit form cancel and dialog close actions. See docs/native-back.md.
+
 Owner explicitly requires fixed-scale Mini App: viewport minimum/maximum scale 1, no pinch/double-tap magnification, WebKit gesture and trackpad pinch guards in src/viewport.ts. Preserve single-finger panning, native text input, keyboard accessibility, and card interaction. Inputs remain at least 16px to prevent iOS focus magnification. Do not replace this with touch-action:none on the whole app.
 
 Appearance follows Telegram colorScheme/themeChanged, or OS prefers-color-scheme outside Telegram. No manual theme switch. Red/lime brand accents remain stable. The profile card uses real TactileCreditCard with custom membership content, never fake bank credentials; press feedback stays on-card, explanation uses the separate info button. See docs/bonus-card-and-themes.md.

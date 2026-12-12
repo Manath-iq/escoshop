@@ -1,5 +1,5 @@
-import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {ArrowLeft,Check,ImagePlus,LoaderCircle,Pencil,Plus,Trash2,X} from 'lucide-react';
+import {useEffect,useLayoutEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
+import {Check,ImagePlus,LoaderCircle,Pencil,Plus,Trash2,X} from 'lucide-react';
 import type {Product} from './catalog';
 
 const empty:Product={id:'',name:'',brand:'',category:'',color:'',caption:'',description:'',image:'',specs:[]};
@@ -21,12 +21,21 @@ async function preparePhoto(file:File){
   }catch(error){throw new Error(error instanceof Error&&error.message.includes('Фото')?error.message:'Не удалось открыть фото. На iPhone выбери JPEG или PNG.');}
   finally{URL.revokeObjectURL(url);}
 }
-export function AdminCatalog({products,onRefresh,onNotice}:{products:Product[];onRefresh:()=>Promise<void>;onNotice:(text:string)=>void}){
+export function AdminCatalog({products,onRefresh,onNotice,backHandlerRef}:{products:Product[];onRefresh:()=>Promise<void>;onNotice:(text:string)=>void;backHandlerRef:RefObject<(()=>boolean)|null>}){
   const [editing,setEditing]=useState<Product|null>(null),[draft,setDraft]=useState<Product>(empty),[imageData,setImageData]=useState('');
   const [busy,setBusy]=useState(false),[photoBusy,setPhotoBusy]=useState(false),[error,setError]=useState(''),[remove,setRemove]=useState<Product|null>(null);
   const deletion=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{if(remove)deletion.current?.showModal();},[remove]);
   useEffect(()=>{heading.current?.focus();document.querySelector('.screen-scroll')?.scrollTo({top:0});},[editing]);
+  useLayoutEffect(()=>{
+    backHandlerRef.current=()=>{
+      if(busy||photoBusy)return true;
+      if(remove){deletion.current?.close();return true;}
+      if(editing){setEditing(null);setError('');return true;}
+      return false;
+    };
+    return ()=>{backHandlerRef.current=null;};
+  },[backHandlerRef,busy,photoBusy,remove,editing]);
   const edit=(product:Product)=>{setDraft({...product,specs:product.specs.map(p=>[...p])});setEditing(product);setImageData('');setError('');};
   async function mutate(method:string,body:unknown){
     const response=await fetch('/api/admin/products',{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -47,7 +56,6 @@ export function AdminCatalog({products,onRefresh,onNotice}:{products:Product[];o
   }
   return <section className="admin-catalog">
     {editing?<>
-      <button className="admin-back" disabled={busy} onClick={()=>setEditing(null)}><ArrowLeft size={17}/> Все товары</button>
       <h2 ref={heading} tabIndex={-1}>{draft.id?'Редактировать товар':'Новый товар'}</h2>
       <form className="product-form" onSubmit={save}>
         <label className="photo-picker"><span className="photo-picker-preview">{imageData||draft.image?<img src={imageData||draft.image} alt="Фото товара"/>:<ImagePlus size={32}/>}</span><span>{photoBusy?'Обрабатываем фото…':draft.image||imageData?'Заменить фото':'Добавить фото'}</span><input aria-label="Фото товара" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" disabled={busy||photoBusy} onChange={async event=>{const file=event.target.files?.[0];if(!file)return;setPhotoBusy(true);setError('');try{setImageData(await preparePhoto(file));}catch(e){setError(e instanceof Error?e.message:'Не удалось загрузить фото');}finally{setPhotoBusy(false);event.target.value='';}}}/></label>
@@ -59,6 +67,7 @@ export function AdminCatalog({products,onRefresh,onNotice}:{products:Product[];o
         <fieldset><legend>Характеристики</legend>{draft.specs.map(([name,value],i)=><div className="spec-row" key={i}><input aria-label={`Характеристика ${i+1}`} placeholder="Характеристика" maxLength={150} value={name} onChange={e=>setDraft({...draft,specs:draft.specs.map((pair,j)=>j===i?[e.target.value,pair[1]]:pair)})}/><input aria-label={`Значение ${i+1}`} placeholder="Значение" maxLength={150} value={value} onChange={e=>setDraft({...draft,specs:draft.specs.map((pair,j)=>j===i?[pair[0],e.target.value]:pair)})}/><button type="button" className="icon-button" aria-label={`Удалить характеристику ${i+1}`} onClick={()=>setDraft({...draft,specs:draft.specs.filter((_,j)=>j!==i)})}><X size={16}/></button></div>)}{draft.specs.length<10&&<button type="button" className="add-spec" onClick={()=>setDraft({...draft,specs:[...draft.specs,['','']]})}><Plus size={16}/> Добавить характеристику</button>}</fieldset>
         {error&&<p className="form-error" role="alert">{error}</p>}
         <button className="button button-primary" disabled={busy||photoBusy||(!draft.image&&!imageData)}>{busy?<LoaderCircle size={18}/>:<Check size={18}/>} {busy?'Сохраняем…':'Сохранить товар'}</button>
+        <button type="button" className="button button-secondary" disabled={busy||photoBusy} onClick={()=>{setEditing(null);setError('');}}>Отменить изменения</button>
       </form>
     </>:<>
       <div className="admin-intro"><span>{products.length} товаров в каталоге</span><button className="button button-primary" onClick={()=>edit(empty)}><Plus size={18}/> Добавить товар</button></div>
