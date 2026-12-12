@@ -1,0 +1,1 @@
+{"name":"esco-info-bot","private":true,"type":"module","scripts":{"build":"vite build --ssr","typecheck":"tsc --noEmit","test":"tsx --test policy.test.ts"},"devDependencies":{"@cloudflare/vite-plugin":"latest","cf":"latest","vite":"^7.3.8"}}

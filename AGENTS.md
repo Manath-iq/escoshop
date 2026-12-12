@@ -2,7 +2,7 @@
 
 React + TypeScript + Vite + Cloudflare Workers, cf CLI configuration. Work on feat/esco-miniapp; do not modify main.
 
-Read docs/assets/brief.md for visual direction. Use actual tactile-glass-ui on focal navigation and wallet surfaces, opaque surfaces for readable content. Russian copy, no checkout or regulated catalog.
+Current direction: black and violet, native-height app shell, fixed header and tab bar, one content scroll container, system typography and SVG icons. Catalogue is currently empty with functional search, categories and detail components; do not invent inventory. The user rejected the original Tactile Glass components and unrelated Apple assortment; do not restore WebGL hulls, inflated pills, Manrope, green or icy-blue palettes. Russian copy, no checkout or regulated catalog. Historical image briefs describe rejected directions and are not current implementation instructions.
 
 Secrets only in gitignored .dev.vars or Cloudflare Secrets. Never place tokens in source, commands, prompts, reports or logs. Telegram identity must be validated on the Worker; local browser profile is development-only.
 
