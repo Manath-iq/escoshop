@@ -31,11 +31,9 @@ for(const width of [360,390,430]){
       expect((await button.locator('svg').boundingBox())!.width).toBe(22);
       expect(await button.innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
     }
-    await nav.getByRole('button',{name:'Помощник',exact:true}).click();
-    await page.getByRole('button',{name:'Где находится магазин?',exact:true}).click();
-    await expect(page.locator('#answer-0')).toContainText('Сююмбике, 7');
-    await page.screenshot({path:testInfo.outputPath('assistant.png')});
-    await page.keyboard.press('Escape');
+    await nav.getByRole('button',{name:'Подписка',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Новые поступления'})).toBeVisible();
+    await page.screenshot({path:testInfo.outputPath('subs.png')});
     await nav.getByRole('button',{name:'Профиль',exact:true}).click();
     await expect(page.locator('.wallet-card')).toBeVisible();
     await expect.poll(async()=>{const box=await page.locator('.wallet-card').boundingBox();return box?.width??Infinity;}).toBeLessThanOrEqual(width-32);
@@ -68,8 +66,8 @@ test('Telegram fullscreen and safe areas with fixed chrome',async({page},testInf
   const nav=page.getByRole('navigation');
   const navBox=await nav.boundingBox();expect(navBox!.y+navBox!.height).toBeLessThanOrEqual(844-34);
   await page.screenshot({path:testInfo.outputPath('telegram-home.png')});
-  await nav.getByRole('button',{name:'Помощник',exact:true}).click();
-  await page.getByRole('button',{name:'Задать свой вопрос'}).click();
+  await nav.getByRole('button',{name:'Профиль',exact:true}).click();
+  await page.getByRole('button',{name:'Написать помощнику'}).click();
   expect(await page.evaluate(()=>(window as unknown as {__tgCalls:string[]}).__tgCalls)).toContain('https://t.me/esco_shop_robot?start=assistant');
   await page.evaluate(()=>(window as unknown as {__tgEvents:{back:()=>void}}).__tgEvents.back());
   await expect(page.getByRole('heading',{name:'Привет, Анна.'})).toBeVisible();
@@ -84,7 +82,7 @@ test('compact main screens fit the visible app without unnecessary scroll',async
   await page.setViewportSize({width:390,height:740});
   await page.goto('/');
   const nav=page.getByRole('navigation');
-  for(const name of ['Главная','Профиль','Помощник']){
+  for(const name of ['Главная','Профиль']){
     await nav.getByRole('button',{name,exact:true}).click();
     await expect.poll(()=>page.locator('.screen-scroll').evaluate(e=>e.scrollHeight-e.clientHeight)).toBeLessThanOrEqual(1);
   }

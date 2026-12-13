@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS catalog_subs (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), category TEXT NOT NULL DEFAULT '', brand TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS catalog_subs_user ON catalog_subs(user_id);

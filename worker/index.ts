@@ -1,6 +1,6 @@
 import { validateInitData, digest, type TelegramUser } from './auth';
 import {isAdmin,listProducts,parseProduct,decodeImage} from './catalog';
-import {notifyBackInStock} from './stock';
+import {notifyCatalogEvent} from './stock';
 type Bindings = { DB:D1Database; BOT_TOKEN:string; ASSETS:Fetcher };
 const json=(data:unknown,status=200,headers:Record<string,string>={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 export default {
@@ -59,7 +59,8 @@ export default {
           const data=JSON.stringify({...fields,image:current?.image||`/api/product-images/${id}?v=${revision}`});
           const result=await env.DB.prepare('INSERT INTO catalog_products(id,data,image,image_type,revision,updated_by) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,image=COALESCE(excluded.image,catalog_products.image),image_type=COALESCE(excluded.image_type,catalog_products.image_type),revision=excluded.revision,updated_by=excluded.updated_by,updated_at=CURRENT_TIMESTAMP WHERE catalog_products.revision=? AND catalog_products.deleted=0').bind(id,data,image?.bytes||null,image?.type||null,revision,session.user_id,current?.revision??0).run();
           if(!result.meta.changes)return json({error:'Товар изменён другим администратором. Обнови каталог.'},409);
-          if(current?.inStock===false&&fields.inStock&&env.BOT_TOKEN){const job=notifyBackInStock(env.DB,env.BOT_TOKEN,id,fields.name,url.origin).catch(()=>0);if(ctx)ctx.waitUntil(job);else await job;}
+          const reason=create?(fields.inStock?'new':null):(current?.inStock===false&&fields.inStock?'restock':null);
+          if(reason&&env.BOT_TOKEN){const job=notifyCatalogEvent(env.DB,env.BOT_TOKEN,{id,name:fields.name,category:fields.category,brand:fields.brand},url.origin,reason).catch(()=>0);if(ctx)ctx.waitUntil(job);else await job;}
           return json({ok:true,id,revision},create?201:200);
         }catch(e){if(e instanceof Error&&!(e.message.includes('D1')||e.message.includes('SQL')))return json({error:e.message},400);throw e;}
       }
@@ -76,6 +77,27 @@ export default {
           await (body.saved?env.DB.prepare('INSERT OR IGNORE INTO favorites(user_id,product_id) VALUES (?,?)'):env.DB.prepare('DELETE FROM favorites WHERE user_id=? AND product_id=?')).bind(session.user_id,body.id).run();
           return json({ok:true});
         }
+      }
+      if(url.pathname==='/api/subs') {
+        const list=async()=>(await env.DB.prepare('SELECT id,category,brand FROM catalog_subs WHERE user_id=? ORDER BY created_at').bind(session.user_id).all<{id:string;category:string;brand:string}>()).results;
+        if(request.method==='GET') return json({subs:await list()});
+        const text=await request.text();
+        if(text.length>512) return json({error:'Слишком большой запрос'},413);
+        let body:{id?:unknown;category?:unknown;brand?:unknown};try{body=JSON.parse(text);}catch{return json({error:'Некорректный запрос'},400);}
+        if(request.method==='POST') {
+          const category=typeof body.category==='string'?body.category.trim().slice(0,50):'',brand=typeof body.brand==='string'?body.brand.trim().slice(0,60):'';
+          const current=await list();
+          if(current.some(s=>s.category===category&&s.brand===brand)) return json({subs:current});
+          if(current.length>=10) return json({error:'Не больше 10 подписок. Удали ненужные.'},409);
+          await env.DB.prepare('INSERT INTO catalog_subs(id,user_id,category,brand) VALUES (?,?,?,?)').bind(crypto.randomUUID(),session.user_id,category,brand).run();
+          return json({subs:await list()},201);
+        }
+        if(request.method==='DELETE') {
+          if(typeof body.id!=='string') return json({error:'Некорректный запрос'},400);
+          await env.DB.prepare('DELETE FROM catalog_subs WHERE id=? AND user_id=?').bind(body.id,session.user_id).run();
+          return json({subs:await list()});
+        }
+        return json({error:'Метод не поддерживается'},405);
       }
       if(url.pathname==='/api/stock-alerts') {
         if(request.method==='GET') {
