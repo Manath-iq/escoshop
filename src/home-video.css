@@ -1,8 +1,6 @@
-/* Video replaces the orbit scene inside the same .home-orbit slot (full-bleed margins, same max 330px).
+/* Video replaces the orbit scene inside the same .home-orbit slot (inset to the content column like the tiles below, 28px corners).
    The block is locked to the clip's own frame, 1290x990 (430x330 CSS px at 3x): height = width x 990/1290,
    so the whole picture shows with no crop (390 wide -> 299 tall, 430 -> 330). Only when the screen is too
    short does flex-shrink lower it, and then cover trims top and bottom around the sign. */
-.home-orbit.home-video{flex:0 1 auto;aspect-ratio:1290/990;height:auto;max-height:330px;background:#0b0d12}
+.home-orbit.home-video{flex:0 1 auto;align-self:stretch;width:auto;margin:0 0 14px;aspect-ratio:1290/990;height:auto;max-height:none;border-radius:28px;overflow:hidden;background:#0b0d12;transform:translateZ(0)}
 .home-video-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block;pointer-events:none}
-.home-video .home-video-toggle{color:#ffffffcc;background:#00000038;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);bottom:8px;right:14px;width:36px;height:36px}
-.home-video .home-video-toggle:active{background:#00000055}
