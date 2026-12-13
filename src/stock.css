@@ -1,0 +1,24 @@
+/* Избранное и «Сообщить о наличии» */
+.stock-reminders{margin:0 0 22px}
+.stock-head h2{font-size:17px;font-weight:600;letter-spacing:-.3px;color:var(--text)}
+.stock-head p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 11px}
+.stock-list{padding:4px 14px!important}
+.stock-row{display:flex;align-items:center;gap:6px;min-height:62px}
+.stock-row+.stock-row{border-top:1px solid var(--line)}
+.stock-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 0}
+.stock-open img{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#ffffff10;flex-shrink:0}
+.stock-open strong{display:block;font-size:14px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stock-open small{display:block;font-size:11px;margin-top:3px}
+.stock-open small.in{color:#67b35a}.stock-open small.out{color:var(--muted)}
+.stock-bell[aria-pressed=true]{color:var(--text)}
+.stock-empty{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;text-align:left;font-size:13px;color:var(--muted)}
+.product-stock span{display:inline-block;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;margin:12px 0 2px}
+.product-stock .in{background:#67b35a22;color:#4f9a43}.product-stock .out{background:#88888822;color:var(--muted)}
+.product-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.product-actions .button{flex:1 1 140px;white-space:nowrap;font-size:14px;padding-inline:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+.stock-tag{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-top:2px}
+.stock-toggle{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}
+.stock-toggle input{width:22px;height:22px;min-height:0;accent-color:#67b35a}
+/* шапка и приветствие на главной: приветствие ближе к логотипу */
+.app-shell[data-screen=home] .screen-content{padding-top:0}
+.app-shell[data-screen=home] .greeting{margin-top:0;margin-bottom:12px}

@@ -8,7 +8,7 @@ export async function listProducts(db:D1Database):Promise<CatalogProduct[]>{
   const overridden=new Set(results.map(row=>row.id));
   return [...results.filter(row=>!row.deleted).map(row=>({...JSON.parse(row.data),id:row.id,revision:row.revision,...(row.image_type?{image:`/api/product-images/${row.id}?v=${row.revision}`}:{})})),...initialProducts.filter(p=>!overridden.has(p.id)).map(p=>({...p,revision:0}))];
 }
-export function parseProduct(input:unknown):Omit<Product,'id'|'image'>{
+export function parseProduct(input:unknown):Omit<Product,'id'|'image'|'inStock'>&{inStock:boolean}{
   if(!input||typeof input!=='object')throw new Error('Проверь поля товара');
   const body=input as Record<string,unknown>;
   function text(key:string,max:number,required=false){
@@ -18,7 +18,7 @@ export function parseProduct(input:unknown):Omit<Product,'id'|'image'>{
   }
   const specs=body.specs;
   if(!Array.isArray(specs)||specs.length>10||specs.some(pair=>!Array.isArray(pair)||pair.length!==2||pair.some(v=>typeof v!=='string'||v.length>150)))throw new Error('Не более 10 характеристик, до 150 символов каждая');
-  return {name:text('name',100,true),brand:text('brand',60),category:text('category',50,true),color:text('color',40),caption:text('caption',150),description:text('description',3000),specs:specs.map(([k,v]):[string,string]=>[k.trim(),v.trim()]).filter(([k,v])=>k&&v)};
+  return {name:text('name',100,true),brand:text('brand',60),category:text('category',50,true),color:text('color',40),caption:text('caption',150),description:text('description',3000),specs:specs.map(([k,v]):[string,string]=>[k.trim(),v.trim()]).filter(([k,v])=>k&&v),inStock:body.inStock!==false};
 }
 export function decodeImage(value:unknown):{bytes:ArrayBuffer;type:string}|null{
   if(value===undefined||value===null||value==='')return null;

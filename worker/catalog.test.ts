@@ -10,6 +10,7 @@ test('only the two exact verified Telegram IDs have admin access',()=>{
 test('product validation rejects missing names and excessive data',()=>{
   const product={name:' iPhone 16 ',brand:'Apple',category:'Смартфоны',color:'Чёрный',caption:'256 ГБ',description:'Телефон',specs:[['Память','256 ГБ']]};
   assert.equal(parseProduct(product).name,'iPhone 16');
+  assert.equal(parseProduct(product).inStock,true);assert.equal(parseProduct({...product,inStock:false}).inStock,false);
   assert.throws(()=>parseProduct({...product,name:''}));assert.throws(()=>parseProduct({...product,description:'x'.repeat(3001)}));assert.throws(()=>parseProduct({...product,specs:[['invalid']]}));
 });
 test('image validator refuses SVG, mismatched and oversized files',()=>{

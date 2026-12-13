@@ -9,6 +9,8 @@ export type Product = {
   description: string;
   image: string;
   specs: [string, string][];
+  /** false = нет в наличии; отсутствие поля считается «в наличии» */
+  inStock?: boolean;
 };
 
 // The temporary electronics selection was removed at the owner's request.

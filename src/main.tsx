@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowUpRight,Check,ChevronRight,House,LayoutGrid,MapPin,UserRound,X,Plus,Minus,Navigation,Copy,MessageCircle,Info,Clock,Settings2} from 'lucide-react';
+import {ArrowUpRight,Check,ChevronRight,House,LayoutGrid,MapPin,UserRound,X,Navigation,Copy,MessageCircle,Info,Clock,Settings2,Heart,Bell,BellRing} from 'lucide-react';
 import '@fontsource-variable/inter';
 import {haptic,setupTelegram,supports,telegram} from './telegram';
 import type {TelegramUser} from '../worker/auth';
@@ -19,6 +19,8 @@ import {useTelegramBack} from './useTelegramBack';
 import './controls.css';
 import './app-polish.css';
 import {HomeVideo} from './HomeVideo';
+import {StockReminders} from './StockReminders';
+import './stock.css';
 import './monochrome.css';
 
 type Screen='home'|'catalog'|'store'|'assistant'|'profile'|'admin';
@@ -34,7 +36,7 @@ const faq=[
   {question:'О чём можно спросить помощника?',answer:'Об адресе магазина, общих обозначениях на упаковке и рисках никотина. Помощник не подбирает товары или крепость и не оформляет покупки.'}
 ];
 
-function BrandWordmark(){return <img className="brand-wordmark" src="/assets/brand/escoshop-wordmark.webp" width={210} height={39} alt="ESCOSHOP"/>;}
+function BrandWordmark(){return <img className="brand-wordmark" src="/assets/brand/escoshop-wordmark.svg" width={201} height={27} alt="ESCOSHOP"/>;}
 
 function Avatar({user}:{user:TelegramUser|null}){
   const [failed,setFailed]=useState(false);
@@ -63,6 +65,7 @@ function App(){
   const [auth,setAuth]=useState<'loading'|'ready'|'guest'|'error'>('loading');
   const [error,setError]=useState(''),[notice,setNotice]=useState(''),[retry,setRetry]=useState(0);
   const [question,setQuestion]=useState<number|null>(null);
+  const [favorites,setFavorites]=useState<Set<string>>(new Set()),[alerts,setAlerts]=useState<Set<string>>(new Set());
   const scroller=useRef<HTMLElement>(null),heading=useRef<HTMLHeadingElement>(null);
   const adminBack=useRef<(()=>boolean)|null>(null);
   const scrollPositions=useRef<Partial<Record<Screen,number>>>({});
@@ -88,6 +91,23 @@ function App(){
       }catch(e){if(active){setAuth('error');setError(e instanceof Error?e.message:'Не удалось загрузить профиль');}}
     }void init();return ()=>{active=false;controller.abort();};
   },[retry]);
+  useEffect(()=>{
+    if(auth!=='ready'||!telegram()?.initData)return;
+    const ids=(path:string)=>fetch(path).then(r=>r.ok?r.json() as Promise<{ids:string[]}>:{ids:[]}).then(d=>new Set(d.ids)).catch(()=>new Set<string>());
+    void ids('/api/favorites').then(setFavorites);void ids('/api/stock-alerts').then(setAlerts);
+  },[auth]);
+  async function toggle(kind:'favorite'|'alert',item:Product){
+    if(!telegram()?.initData&&!local){setNotice('Открой приложение из Telegram');return;}
+    const set=kind==='favorite'?favorites:alerts,setSet=kind==='favorite'?setFavorites:setAlerts,on=!set.has(item.id);
+    const apply=(value:boolean)=>setSet(prev=>{const next=new Set(prev);value?next.add(item.id):next.delete(item.id);return next;});
+    apply(on);haptic(on?'success':'selection');
+    if(local&&!telegram()?.initData){setNotice(on?(kind==='alert'?'Напомним, когда появится':'Добавлено в избранное'):'Убрано');return;}
+    try{
+      const response=await fetch(kind==='favorite'?'/api/favorites':'/api/stock-alerts',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(kind==='favorite'?{id:item.id,saved:on}:{id:item.id,on})});
+      if(!response.ok)throw new Error();
+      setNotice(on?(kind==='alert'?'Бот напишет, когда товар появится':'Добавлено в избранное'):(kind==='alert'?'Напоминание выключено':'Убрано из избранного'));
+    }catch{apply(!on);setNotice('Не удалось сохранить. Попробуй ещё раз.');}
+  }
   function rememberScroll(){scrollPositions.current[screen]=scroller.current?.scrollTop||0;}
   function navigate(next:Screen){if(next===screen)return;rememberScroll();haptic('selection');setScreen(next);setHistory(h=>{const index=h.lastIndexOf(next);return index>=0?h.slice(0,index+1):[...h,next];});setQuestion(null);setNotice('');}
   function back(){
@@ -126,6 +146,7 @@ function App(){
       </>}
       {screen==='assistant'&&<>
         <div className="assistant-launch-stage"><Glass className="assistant-launch-glass"><button className="assistant-launch" onClick={()=>openBot(true)} aria-label="Задать свой вопрос"><MessageCircle size={30}/><span><strong>Написать помощнику</strong><small>Откроется чат Telegram</small></span><ArrowUpRight size={21}/></button></Glass></div>
+        <StockReminders products={catalog} favorites={favorites} alerts={alerts} onToggle={toggle} onOpen={setProduct} onCatalog={()=>navigate('catalog')}/>
         <div className="list-stage"><Glass className="faq-list">{faq.map((item,index)=><div className="faq-item" key={item.question}><button aria-haspopup="dialog" onClick={()=>setQuestion(index)}><span>{item.question}</span><ChevronRight size={17}/></button></div>)}</Glass></div>
       </>}
       {screen==='profile'&&<>
@@ -138,7 +159,10 @@ function App(){
     <div className="nav-dock"><Glass className="nav-glass" navigation><nav aria-label="Основная навигация">{tabs.map(tab=><button key={tab.id} className={screen===tab.id?'active':''} aria-current={screen===tab.id?'page':undefined} onClick={()=>navigate(tab.id)}><tab.icon size={22} strokeWidth={screen===tab.id?'2':'1.6'}/><span>{tab.label}</span></button>)}</nav></Glass></div>
     {notice&&<div className="toast" role="status"><Check size={16}/>{notice}</div>}
     {question!==null&&<Sheet title={faq[question].question} onClose={()=>setQuestion(null)}><div className="sheet-copy"><p id={`answer-${question}`}>{faq[question].answer}</p></div></Sheet>}
-    {product&&<Sheet title={product.name} onClose={()=>setProduct(null)}><div className="sheet-copy product-detail"><img src={product.image} alt={product.name} width={600} height={600}/><p>{product.description}</p><dl>{product.specs.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></div></Sheet>}
+    {product&&<Sheet title={product.name} onClose={()=>setProduct(null)}><div className="sheet-copy product-detail"><img src={product.image} alt={product.name} width={600} height={600}/>
+      <div className="product-stock"><span className={product.inStock===false?'out':'in'}>{product.inStock===false?'Нет в наличии':'В наличии'}</span></div>
+      <div className="product-actions"><button className="button button-secondary" aria-pressed={favorites.has(product.id)} onClick={()=>void toggle('favorite',product)}><Heart size={18} fill={favorites.has(product.id)?'currentColor':'none'}/>{favorites.has(product.id)?'В избранном':'В избранное'}</button>
+      {product.inStock===false&&<button className="button button-primary" aria-pressed={alerts.has(product.id)} onClick={()=>void toggle('alert',product)}>{alerts.has(product.id)?<BellRing size={18}/>:<Bell size={18}/>}{alerts.has(product.id)?'Напомним':'Сообщить о наличии'}</button>}</div><p>{product.description}</p><dl>{product.specs.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></div></Sheet>}
     {sheet&&<Sheet title={{wallet:'Кошелёк',history:'История',hours:'Часы работы',about:'О приложении'}[sheet]} onClose={()=>setSheet(null)}>
       {sheet==='wallet'&&<div className="sheet-copy"><span className="info-number">1 280<small>ед.</small></span><h2>Не деньги.<br/>Просто впечатления.</h2><p>Заранее заполненный пример кошелька. Единицы не начисляются за покупки. Их нельзя купить, потратить, обменять или вывести.</p></div>}
       {sheet==='history'&&<div className="sheet-copy"><p className="history-note">Пример наполнения. Не реальные начисления.</p><div className="history-list">{[{name:'Первое знакомство',value:'+1 000'},{name:'Новые открытия',value:'+400'},{name:'Маленький ритуал',value:'−120'}].map(item=><div key={item.name}><span>{item.name}</span><strong>{item.value}</strong></div>)}</div></div>}

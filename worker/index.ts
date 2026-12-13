@@ -1,9 +1,10 @@
 import { validateInitData, digest, type TelegramUser } from './auth';
 import {isAdmin,listProducts,parseProduct,decodeImage} from './catalog';
+import {notifyBackInStock} from './stock';
 type Bindings = { DB:D1Database; BOT_TOKEN:string; ASSETS:Fetcher };
 const json=(data:unknown,status=200,headers:Record<string,string>={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 export default {
-  async fetch(request:Request,env:Bindings):Promise<Response> {
+  async fetch(request:Request,env:Bindings,ctx?:ExecutionContext):Promise<Response> {
     const url=new URL(request.url);
     if(!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if(request.method!=='GET' && request.headers.get('Origin')!==url.origin) return json({error:'Недопустимый источник запроса'},403);
@@ -58,6 +59,7 @@ export default {
           const data=JSON.stringify({...fields,image:current?.image||`/api/product-images/${id}?v=${revision}`});
           const result=await env.DB.prepare('INSERT INTO catalog_products(id,data,image,image_type,revision,updated_by) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,image=COALESCE(excluded.image,catalog_products.image),image_type=COALESCE(excluded.image_type,catalog_products.image_type),revision=excluded.revision,updated_by=excluded.updated_by,updated_at=CURRENT_TIMESTAMP WHERE catalog_products.revision=? AND catalog_products.deleted=0').bind(id,data,image?.bytes||null,image?.type||null,revision,session.user_id,current?.revision??0).run();
           if(!result.meta.changes)return json({error:'Товар изменён другим администратором. Обнови каталог.'},409);
+          if(current?.inStock===false&&fields.inStock&&env.BOT_TOKEN){const job=notifyBackInStock(env.DB,env.BOT_TOKEN,id,fields.name,url.origin).catch(()=>0);if(ctx)ctx.waitUntil(job);else await job;}
           return json({ok:true,id,revision},create?201:200);
         }catch(e){if(e instanceof Error&&!(e.message.includes('D1')||e.message.includes('SQL')))return json({error:e.message},400);throw e;}
       }
@@ -72,6 +74,22 @@ export default {
           const body=JSON.parse(text);
            if(!(await listProducts(env.DB)).some(p=>p.id===body.id)||typeof body.saved!=='boolean') return json({error:'Неизвестный предмет'},400);
           await (body.saved?env.DB.prepare('INSERT OR IGNORE INTO favorites(user_id,product_id) VALUES (?,?)'):env.DB.prepare('DELETE FROM favorites WHERE user_id=? AND product_id=?')).bind(session.user_id,body.id).run();
+          return json({ok:true});
+        }
+      }
+      if(url.pathname==='/api/stock-alerts') {
+        if(request.method==='GET') {
+          const result=await env.DB.prepare('SELECT product_id FROM stock_alerts WHERE user_id=? ORDER BY created_at DESC').bind(session.user_id).all<{product_id:string}>();
+          return json({ids:result.results.map(x=>x.product_id)});
+        }
+        if(request.method==='PUT') {
+          const text=await request.text();
+          if(text.length>512) return json({error:'Слишком большой запрос'},413);
+          let body:{id?:unknown;on?:unknown};try{body=JSON.parse(text);}catch{return json({error:'Некорректный запрос'},400);}
+          const product=(await listProducts(env.DB)).find(p=>p.id===body.id);
+          if(!product||typeof body.on!=='boolean') return json({error:'Неизвестный товар'},400);
+          if(body.on&&product.inStock!==false) return json({error:'Товар уже в наличии'},409);
+          await (body.on?env.DB.prepare('INSERT OR IGNORE INTO stock_alerts(user_id,product_id) VALUES (?,?)'):env.DB.prepare('DELETE FROM stock_alerts WHERE user_id=? AND product_id=?')).bind(session.user_id,product.id).run();
           return json({ok:true});
         }
       }
