@@ -18,7 +18,7 @@ import './viewport.css';
 import {useTelegramBack} from './useTelegramBack';
 import './controls.css';
 import './app-polish.css';
-import {HomeOrbit} from './HomeOrbit';
+import {HomeVideo} from './HomeVideo';
 import './monochrome.css';
 
 type Screen='home'|'catalog'|'store'|'assistant'|'profile'|'admin';
@@ -112,7 +112,7 @@ function App(){
       {auth==='error'&&<div className="error-banner" role="alert"><span>{error}</span><button onClick={()=>setRetry(r=>r+1)}>Повторить вход</button></div>}
       {screen==='home'&&<>
         <div className="greeting"><h1 ref={heading} tabIndex={-1}>{user?`Привет, ${user.first_name}.`:'Привет. Это Esco.'}</h1></div>
-        <HomeOrbit/>
+        <HomeVideo/>
         <div className="home-launchers"><div className="launcher-stage launcher-red"><Glass className="launcher-glass"><button onClick={()=>navigate('catalog')} aria-label="Открыть каталог"><LayoutGrid size={27}/><strong>Каталог</strong><ArrowUpRight size={20}/></button></Glass></div><div className="launcher-stage launcher-black"><Glass className="launcher-glass"><button onClick={()=>navigate('assistant')} aria-label="Задать вопрос"><MessageCircle size={27}/><strong>Помощник</strong><ArrowUpRight size={20}/></button></Glass></div></div>
         <div className="store-glass-stage"><Glass className="store-glass"><button className="store-summary" onClick={()=>navigate('store')}><span className="store-monogram"><MapPin size={24}/></span><span><strong>Esco · Рамус Молл</strong><small>Нижнекамск · первый этаж</small></span><ChevronRight size={19}/></button></Glass></div>
       </>}

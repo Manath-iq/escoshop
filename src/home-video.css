@@ -1,0 +1,6 @@
+/* Video replaces the orbit scene inside the same .home-orbit block (same flex size, full-bleed margins).
+   Source is 1290x990 (430x330 CSS px at 3x, the block's largest size); cover crops evenly on smaller phones. */
+.home-video{background:#0b0d12}
+.home-video-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block;pointer-events:none}
+.home-video .home-video-toggle{color:#ffffffcc;background:#00000038;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);bottom:8px;right:14px;width:36px;height:36px}
+.home-video .home-video-toggle:active{background:#00000055}
