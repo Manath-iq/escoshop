@@ -19,6 +19,7 @@ import {useTelegramBack} from './useTelegramBack';
 import './controls.css';
 import './app-polish.css';
 import {HomeOrbit} from './HomeOrbit';
+import './monochrome.css';
 
 type Screen='home'|'catalog'|'store'|'assistant'|'profile'|'admin';
 type SheetName='wallet'|'history'|'hours'|'about'|null;
@@ -120,17 +121,17 @@ function App(){
       {screen==='store'&&<>
         <div className="screen-intro"><h2>Рамус Молл</h2><p>Нижнекамск, ул. Сююмбике, 7</p></div>
         <div className="location-panel"><MapPin size={29}/><div><strong>Первый этаж</strong><span>Магазин Esco</span></div><span className="floor-number" aria-hidden="true">01</span></div>
-        <div className="grouped-list"><button onClick={copy}><Copy size={18}/><span>Скопировать адрес</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('hours')}><Clock size={19}/><span>Часы работы</span><ChevronRight size={17}/></button></div>
+        <div className="list-stage"><Glass className="grouped-list"><button onClick={copy}><Copy size={18}/><span>Скопировать адрес</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('hours')}><Clock size={19}/><span>Часы работы</span><ChevronRight size={17}/></button></Glass></div>
         <a className="button button-primary route-button" href={MAP} target="_blank" rel="noreferrer"><Navigation size={18}/> Открыть маршрут <ArrowUpRight size={18}/></a>
       </>}
       {screen==='assistant'&&<>
         <div className="assistant-launch-stage"><Glass className="assistant-launch-glass"><button className="assistant-launch" onClick={()=>openBot(true)} aria-label="Задать свой вопрос"><MessageCircle size={30}/><span><strong>Написать помощнику</strong><small>Откроется чат Telegram</small></span><ArrowUpRight size={21}/></button></Glass></div>
-        <div className="faq-list">{faq.map((item,index)=><div className="faq-item" key={item.question}><button aria-haspopup="dialog" onClick={()=>setQuestion(index)}><span>{item.question}</span><ChevronRight size={17}/></button></div>)}</div>
+        <div className="list-stage"><Glass className="faq-list">{faq.map((item,index)=><div className="faq-item" key={item.question}><button aria-haspopup="dialog" onClick={()=>setQuestion(index)}><span>{item.question}</span><ChevronRight size={17}/></button></div>)}</Glass></div>
       </>}
       {screen==='profile'&&<>
         <div className="profile-identity"><Avatar user={user}/><div><h2>{auth==='loading'?'Подключаем профиль…':user?[user.first_name,user.last_name].filter(Boolean).join(' '):'Гость'}</h2>{user?.username?<p>@{user.username}</p>:!user&&auth!=='loading'?<p>Открой приложение из Telegram</p>:null}</div></div>
         <BonusCard user={user} onInfo={()=>setSheet('wallet')}/>
-        <div className="grouped-list profile-links">{admin&&<button onClick={()=>navigate('admin')}><Settings2 size={19}/><span>Управление каталогом</span><ChevronRight size={17}/></button>}<button onClick={()=>setSheet('history')}><Clock size={19}/><span>История кошелька</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('about')}><Info size={19}/><span>О приложении</span><ChevronRight size={17}/></button></div>
+        <div className="list-stage profile-links"><Glass className="grouped-list">{admin&&<button onClick={()=>navigate('admin')}><Settings2 size={19}/><span>Управление каталогом</span><ChevronRight size={17}/></button>}<button onClick={()=>setSheet('history')}><Clock size={19}/><span>История кошелька</span><ChevronRight size={17}/></button><button onClick={()=>setSheet('about')}><Info size={19}/><span>О приложении</span><ChevronRight size={17}/></button></Glass></div>
       </>}
       </div>
     </main>

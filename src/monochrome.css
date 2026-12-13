@@ -1,0 +1,129 @@
+/* Esco / compact monochrome app shell, inspired by the supplied BIORG reference.
+   Existing orbit and brand assets are deliberately outside this surface system. */
+:root {
+  --bg: #f5f5f5;
+  --surface: #eaeaea;
+  --text: #171717;
+  --muted: #666;
+  --accent: #171717;
+  --line: #00000014;
+  --raised: #fff;
+  --inverse: #fff;
+  color-scheme: light;
+}
+:root[data-appearance=dark] {
+  --bg: #101010;
+  --surface: #1d1d1d;
+  --text: #f5f5f5;
+  --muted: #aaa;
+  --accent: #f5f5f5;
+  --line: #ffffff16;
+  --raised: #272727;
+  --inverse: #171717;
+  color-scheme: dark;
+}
+:root body, :root .app-shell, :root .app-header {
+  background: var(--bg);
+  color: var(--text);
+}
+:root .app-shell { border-color: var(--line); }
+:root .app-header { min-height: 64px; }
+:root .app-header h1 { font-size: 28px; font-weight: 750; letter-spacing: -1.1px; color: var(--text); }
+:root .app-header .brand-wordmark { width: 150px; }
+:root .avatar { background: var(--surface); color: var(--text); border-color: var(--line); }
+:root .greeting h1 { color: var(--text); font-weight: 600; }
+:root .icon-button { color: var(--text); }
+
+/* Optical hulls stay transparent. The stage supplies the graphite material. */
+:root .launcher-stage, :root .assistant-launch-stage, :root .store-glass-stage {
+  background: linear-gradient(145deg, #303030, #171717 85%);
+  border-radius: 28px;
+}
+:root .launcher-glass, :root .launcher-glass button,
+:root .assistant-launch-glass, :root .store-glass, :root .store-summary { border-radius: 28px; }
+:root .launcher-glass button { color: #fafafa; }
+:root .launcher-glass strong { font-weight: 600; letter-spacing: -.6px; }
+:root .launcher-glass button>svg:first-child, :root .assistant-launch>svg:first-child,
+:root .store-summary .store-monogram { color: #eee; }
+:root .store-summary strong, :root .assistant-launch { color: #fafafa; }
+:root .store-summary small, :root .store-summary>svg, :root .assistant-launch small { color: #bcbcbc; }
+:root .store-glass-stage:before { display: none; }
+
+/* White selected capsule, quiet inactive controls, no decorative neon underlines. */
+:root .nav-dock { filter: drop-shadow(0 6px 12px #00000024); }
+:root .nav-glass:before { background: #191919ed; }
+:root .nav-dock nav button { color: #b9b9b9; }
+:root .nav-dock nav button.active { background: #f5f5f5; color: #171717; box-shadow: none; }
+:root .nav-dock nav button.active:after { display: none; }
+:root .nav-dock nav button.active>svg { filter: none; }
+:root .nav-dock nav button:focus-visible { outline-color: #fff; }
+
+/* Catalog tiles borrow the reference's generous corners, not its inventory. */
+:root .catalog-search { background: var(--surface); border-color: transparent; border-radius: 24px; color: var(--muted); }
+:root .catalog-search input { color: var(--text); }
+:root .catalog-search input::placeholder { color: var(--muted); }
+:root .catalog-categories { gap: 7px; }
+:root .catalog-categories button { background: var(--surface); color: var(--muted); border-radius: 24px; min-height: 44px; padding-inline: 18px; }
+:root .catalog-categories button[aria-pressed=true] { background: var(--text); color: var(--inverse); }
+:root .catalog-grid { gap: 12px; }
+:root .catalog-card { padding: 14px; border: 0; border-radius: 28px; background: var(--surface); overflow: hidden; }
+:root .catalog-image { background: var(--raised); border: 0; border-radius: 19px; margin-bottom: 7px; }
+:root .catalog-card strong { color: var(--text); font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+:root .catalog-card small, :root .catalog-card>span:last-of-type, :root .catalog-reference,
+:root .catalog-empty p { color: var(--muted); }
+:root .catalog-empty h2 { color: var(--text); }
+:root .catalog-empty-icon { background: var(--surface); color: var(--text); box-shadow: none; border: 0; border-radius: 24px; }
+:root .catalog-store-link { color: var(--text); }
+
+:root .grouped-list, :root .faq-list { background: var(--surface); border-radius: 24px; padding-inline: 18px; }
+:root .list-stage { background: var(--surface); border-radius: 24px; isolation: isolate; }
+:root .grouped-list button, :root .faq-item button { color: var(--text); padding-block: 12px; }
+:root .grouped-list button>svg:first-child, :root .grouped-list button>svg:last-child,
+:root .faq-item button>svg { color: var(--muted); }
+:root .screen-intro h2, :root .profile-identity h2 { color: var(--text); }
+:root .screen-intro p, :root .profile-identity p, :root .screen-note { color: var(--muted); }
+:root .location-panel { background: var(--surface); color: var(--text); border-radius: 24px; }
+:root .location-panel strong { color: var(--text); }
+:root .location-panel div>span { color: var(--muted); }
+:root .button { border-radius: 24px; }
+:root .button-primary, :root .route-button { background: var(--text); color: var(--inverse); }
+:root .button-secondary { background: var(--surface); color: var(--text); }
+
+:root .bonus-card-art { background: linear-gradient(135deg, #373737, #141414 75%); }
+:root .bonus-card-art>span { color: #ffffff09; }
+:root .bonus-card-art>i { border-color: #ffffff16; box-shadow: 0 0 0 19px #ffffff03, 0 0 0 40px #ffffff02; }
+:root .bonus-card-content, :root .bonus-card-stage .wallet-balance { color: #fafafa; }
+:root .bonus-brand small, :root .bonus-membership, :root .bonus-card-middle>span,
+:root .bonus-card-stage .wallet-balance small, :root .bonus-holder { color: #bcbcbc; }
+:root .bonus-seal { color: #eee; }
+:root .bonus-card-meta, :root .bonus-interaction-hint { color: var(--muted); }
+:root .bonus-card-meta button { color: var(--text); }
+:root .bonus-card-stage .esco-credit-card:focus-visible { outline-color: var(--text); }
+
+:root .sheet, :root .sheet-footer { background: var(--bg); color: var(--text); border-color: var(--line); }
+:root .sheet { border-radius: 28px 28px 0 0; }
+:root .sheet::backdrop { background: #0008; }
+:root .sheet-heading .icon-button { background: var(--surface); border-radius: 50%; }
+:root .sheet-handle>span { background: var(--muted); }
+:root .sheet-copy h2, :root .sheet-copy>svg, :root .info-number,
+:root .history-list>div, :root .history-list strong, :root .product-detail dd { color: var(--text); }
+:root .sheet-copy p, :root .product-detail dt { color: var(--muted); }
+:root .product-detail>img { background: var(--surface); border-radius: 24px; }
+:root .toast { background: var(--text); color: var(--inverse); box-shadow: 0 8px 22px #0002; }
+:root .toast>svg { color: inherit; }
+
+/* Editing surfaces use the same neutral tokens; error/destructive signals stay explicit. */
+:root .admin-catalog, :root .admin-back, :root .add-spec { color: var(--text); }
+:root .admin-intro>span, :root .admin-product small, :root .product-form>label,
+:root .form-two>label, :root .product-form legend, :root .admin-confirm p { color: var(--muted); }
+:root .product-form input:not([type=file]), :root .product-form textarea {
+  background: var(--surface); color: var(--text); border-color: var(--line);
+}
+:root .photo-picker, :root .admin-product>img { background: var(--surface); border-color: var(--muted); }
+:root .photo-picker-preview, :root .photo-picker>span:last-of-type { color: var(--text); }
+:root .admin-confirm { background: var(--bg); color: var(--text); border-color: var(--line); }
+
+@media (max-width: 375px) {
+  :root .app-header h1 { font-size: 25px; }
+  :root .catalog-card { padding: 11px; border-radius: 24px; }
+}

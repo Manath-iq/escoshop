@@ -12,5 +12,5 @@ export function Glass({children,className='',navigation=false}:{children:ReactNo
     motion.addEventListener('change',update);return ()=>motion.removeEventListener('change',update);
   },[]);
   const content=<div className="glass-content">{children}</div>;
-  return enabled?<TactileGlassFx className={`esco-glass ${className}`} refraction={navigation?56:38} thickness={navigation?52:40} bevelWidth={navigation?5:3} frost={navigation?18:8} dispersion={3} rim={navigation?48:32} sheen={32} darkness={navigation?28:10} fluidBrightness={18} fluidSpeed={20} fluidCenter={0} shockwaveStrength={36} hoverBrightness={85}>{content}</TactileGlassFx>:<div className={`esco-glass glass-static ${className}`}>{content}</div>;
+  return enabled?<TactileGlassFx className={`esco-glass ${className}`} refraction={navigation?24:18} thickness={navigation?30:24} bevelWidth={2} frost={navigation?16:10} dispersion={0} rim={navigation?28:20} sheen={16} darkness={navigation?20:4} fluidBrightness={8} fluidSpeed={12} fluidCenter={0} shockwaveStrength={14} hoverBrightness={44}>{content}</TactileGlassFx>:<div className={`esco-glass glass-static ${className}`}>{content}</div>;
 }

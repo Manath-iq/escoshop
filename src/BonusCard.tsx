@@ -42,8 +42,8 @@ export function BonusCard({user,onInfo}:{user:TelegramUser|null;onInfo:()=>void}
       <div className="bonus-card-art" aria-hidden="true"><span>ESCO</span><i/></div>
       {interactive?<TactileCreditCard className="esco-credit-card wallet-card" role="button" tabIndex={0} aria-label="Карта Esco: нажми для стеклянного отклика" onClick={reactToPress} onKeyDown={keyboard}
         bankName="ESCOSHOP" cardNumber="" cardHolder={holder} validThru="" showContactless={false}
-        tilt3d maxTilt={8} radius={22} refraction={88} thickness={88} bevelWidth={8} frost={14} dispersion={52} sheen={24} darkness={8} rim={24}
-        fluidBrightness={26} fluidSpeed={70} fluidScale={56} fluidAuraWidth={28} fluidCenter={8} auroraFlow={100} hoverBrightness={160} lightTrackingStrength={85} shockwaveStrength={90}>
+        tilt3d maxTilt={5} radius={22} refraction={34} thickness={40} bevelWidth={3} frost={14} dispersion={0} sheen={18} darkness={8} rim={24}
+        fluidBrightness={10} fluidSpeed={18} fluidScale={56} fluidAuraWidth={20} fluidCenter={0} auroraFlow={30} hoverBrightness={60} lightTrackingStrength={50} shockwaveStrength={24}>
         {content}
       </TactileCreditCard>:<button className="esco-credit-card wallet-card credit-card-fallback" aria-label="Карта Esco: нажми для отклика" onClick={reactToPress}>{content}</button>}
     </div>

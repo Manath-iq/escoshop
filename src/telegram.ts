@@ -19,7 +19,8 @@ export function setupTelegram() {
     document.documentElement.dataset.telegramTheme=theme;
     document.documentElement.dataset.appearance=theme;
     document.documentElement.style.colorScheme=theme;
-    const background=theme==='dark'?'#101010':'#f8f3eb';
+    const background=theme==='dark'?'#101010':'#f5f5f5';
+    document.documentElement.style.backgroundColor=background;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content',background);
     if(tg?.viewportStableHeight) document.documentElement.style.setProperty('--app-height',`${tg.viewportStableHeight}px`);
     for(const side of ['top','bottom','left','right'] as const) {
