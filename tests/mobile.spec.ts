@@ -73,6 +73,7 @@ test('Telegram fullscreen and safe areas with fixed chrome',async({page},testInf
   expect(await page.evaluate(()=>(window as unknown as {__tgCalls:string[]}).__tgCalls)).toContain('https://t.me/esco_shop_robot?start=assistant');
   await page.evaluate(()=>(window as unknown as {__tgEvents:{back:()=>void}}).__tgEvents.back());
   await expect(page.getByRole('heading',{name:'Привет, Анна.'})).toBeVisible();
+  await page.getByRole('button',{name:/Esco · Рамус Молл/}).click();
   await page.getByRole('button',{name:'Часы работы',exact:true}).click();
   await expect.poll(async()=>{const r=await page.getByRole('dialog').boundingBox();return r!.y;}).toBeGreaterThanOrEqual(93);
   await page.evaluate(()=>(window as unknown as {__tgEvents:{back:()=>void}}).__tgEvents.back());
@@ -91,6 +92,7 @@ test('compact main screens fit the visible app without unnecessary scroll',async
 test('short viewport keeps controls reachable; reduced motion and keyboard',async({page})=>{
   await page.setViewportSize({width:360,height:640});await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
+  await page.getByRole('navigation').getByRole('button',{name:'Профиль',exact:true}).click();
   await page.getByRole('button',{name:'О приложении',exact:true}).focus();await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Tab');expect(await page.evaluate(()=>!!document.activeElement?.closest('dialog'))).toBe(true);

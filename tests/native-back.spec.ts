@@ -14,9 +14,12 @@ test('Telegram owns back: sheets, editor, delete confirmation, screens and home'
   const state=()=>page.evaluate(()=>(window as unknown as {__backTest:{state:()=>{visible:boolean;handlers:number}}}).__backTest.state());
   await page.goto('/');await expect(page.getByRole('navigation')).toBeVisible();
   await expect.poll(state).toEqual({visible:false,handlers:1});
+  await page.getByRole('button',{name:/Esco · Рамус Молл/}).click();
   await page.getByRole('button',{name:'Часы работы',exact:true}).click();
   await expect.poll(state).toEqual({visible:true,handlers:1});
   await nativeBack();await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Рамус Молл',exact:true})).toBeVisible();
+  await nativeBack();
   await expect.poll(state).toEqual({visible:false,handlers:1});
   await page.getByRole('navigation').getByRole('button',{name:'Каталог',exact:true}).click();
   await page.getByRole('button',{name:'Подробнее: Тестовый товар'}).click();

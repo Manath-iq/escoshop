@@ -1,0 +1,28 @@
+/* Six rounded panels orbit in perspective; only the ring transform is animated.
+   The clipping viewport is outside the preserve-3d tree (important for WebKit). */
+.app-shell[data-screen=home] .screen-content{height:100%;display:flex;flex-direction:column;min-height:0;padding-bottom:12px}
+.app-shell[data-screen=home] .greeting,.app-shell[data-screen=home] .home-launchers,.app-shell[data-screen=home] .store-glass-stage,.app-shell[data-screen=home] .error-banner{flex-shrink:0}
+.app-shell[data-screen=home] .greeting{margin-bottom:0}
+.home-orbit{position:relative;flex:1 1 190px;min-height:115px;max-height:330px;margin:0 -20px 14px;overflow:hidden;isolation:isolate;--orbit-depth:195px;--panel-width:174px;--panel-height:112px}
+.orbit-scene{position:absolute;inset:0;pointer-events:none;perspective:760px;perspective-origin:50% 46%;overflow:hidden}
+.orbit-camera{position:absolute;left:calc(50% - var(--panel-width) / 2);top:calc(46% - var(--panel-height) / 2);width:var(--panel-width);height:var(--panel-height);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:rotateX(-10deg) rotateZ(-8deg)}
+.orbit-ring{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:rotateY(-15deg);animation:esco-orbit 26s linear infinite;animation-play-state:paused}
+.home-orbit[data-running=true] .orbit-ring{animation-play-state:running}
+.orbit-panel{position:absolute;inset:0;width:var(--panel-width);height:var(--panel-height);transform:rotateY(var(--angle)) translateZ(var(--orbit-depth));border-radius:34px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid #ffffff36;box-shadow:inset 0 1px 2px #ffffff38,0 8px 18px #00000014;display:grid;place-items:center;background:#151515}
+.orbit-panel-wordmark{background:linear-gradient(140deg,#33342d,#12140e 62%,#24291a)}
+.orbit-panel-heart{background:radial-gradient(ellipse at 30% 0,#e2557066,transparent 65%),#8e1730}
+.orbit-panel-flame{background:linear-gradient(135deg,#d9ebaa,#a3bf70)}
+.orbit-wordmark{width:128px;height:auto;mix-blend-mode:screen;opacity:.96;transform:rotate(-4deg)}
+.orbit-rule{position:absolute;left:26px;right:26px;bottom:25px;height:2px;border-radius:50%;background:#c0fa38;transform:rotate(-4deg);opacity:.7}
+.orbit-motif{width:84px;height:90px;object-fit:contain;filter:drop-shadow(0 6px 6px #0003)}
+.orbit-panel-sheen{position:absolute;inset:0;background:linear-gradient(135deg,#ffffff22,transparent 48%,#ffffff08);pointer-events:none}
+.orbit-shadow{position:absolute;left:15%;right:15%;top:72%;height:22px;border-radius:50%;background:#38241e22;filter:blur(16px);pointer-events:none}
+.orbit-toggle{position:absolute;bottom:1px;right:18px;display:grid;place-items:center;width:40px;height:36px;border-radius:50%;color:#84776a;background:transparent;z-index:2}
+.orbit-toggle:active{background:#00000008}
+[data-appearance=dark] .orbit-toggle{color:#c3b9ab}
+[data-appearance=dark] .orbit-shadow{background:#b4db4b12}
+.home-orbit[data-reduced=true] .orbit-ring{animation:none;transform:rotateY(-15deg)}
+@keyframes esco-orbit{from{transform:rotateY(-15deg)}to{transform:rotateY(-375deg)}}
+@media(max-width:375px){.home-orbit{margin-inline:-16px;--orbit-depth:180px;--panel-width:160px;--panel-height:104px}.orbit-wordmark{width:118px}}
+@media(max-height:700px){.home-orbit{--orbit-depth:165px;--panel-width:150px;--panel-height:94px;min-height:105px;margin-bottom:8px}.orbit-motif{width:65px;height:75px}.orbit-wordmark{width:113px}.orbit-panel{border-radius:29px}.orbit-rule{bottom:19px}}
+@media(prefers-reduced-motion:reduce){.orbit-ring{animation:none!important;transform:rotateY(-15deg)}}

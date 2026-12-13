@@ -25,6 +25,7 @@ test('fixed viewport cancels zoom gestures but preserves ordinary scrolling',asy
   expect(await page.evaluate(()=>window.visualViewport?.scale)).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
   await page.getByRole('navigation').getByRole('button',{name:'Главная',exact:true}).click();
+  await page.getByRole('button',{name:/Esco · Рамус Молл/}).click();
   await page.getByRole('button',{name:'Часы работы',exact:true}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await page.getByRole('dialog').evaluate(el=>getComputedStyle(el).touchAction)).toBe('pan-x pan-y');
